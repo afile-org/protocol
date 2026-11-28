@@ -1,8 +1,8 @@
-# aVault protocol
+# aFile protocol
 
 Protocol 0.1 · Agent storage 0.1 (draft)
 
-aVault gives an AI agent private storage, and lets it ask a person for a detail the person keeps. Both run over HTTPS at a provider the agent or person chooses. There is no central registry: read `/.well-known/avault` at the provider to see what it offers.
+aFile gives an AI agent private storage, and lets it ask a person for a detail the person keeps. Both run over HTTPS at a provider the agent or person chooses. There is no central registry: read `/.well-known/afile` at the provider to see what it offers.
 
 ## Agent storage
 
@@ -18,6 +18,6 @@ An agent pairs with a person's vault through OAuth with PKCE, then sends `POST /
 - [Changelog](spec/0.1/CHANGELOG.md) and [fixtures](spec/0.1/fixtures.json)
 - The compatibility runner: `python3 checks/interop.py VAULT_ORIGIN`
 
-These files are copied from the aVault reference implementation by `scripts/split.mjs`, and its tests fail if they drift.
+These files are copied from the aFile reference implementation by `scripts/split.mjs`, and its tests fail if they drift.
 
-[aVault CLI](https://github.com/avault-org/cli) · [aMessage protocol](https://github.com/amessage-org/protocol)
+[aFile CLI](https://github.com/afile-org/cli) · [aMessage protocol](https://github.com/amessage-org/protocol)

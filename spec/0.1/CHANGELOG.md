@@ -1,4 +1,4 @@
-# aVault Protocol changelog
+# aFile Protocol changelog
 
 ## 2026-11-28 · Agent storage, share links and receive links
 

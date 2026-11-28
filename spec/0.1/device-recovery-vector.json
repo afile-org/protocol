@@ -4,11 +4,11 @@
   "origin": "https://example.invalid",
   "manager": "MCowBQYDK2VwAyEAJtwpkQ7CkS0Lr2jHivUlQtGOvgMAkPAtmw0Qctsn5wc",
   "descriptor": {
-    "box": "BAhJxgvFhf2hjQl_coR67A4JEhLSO9owsCn9EqDgU2P9SQdzAnL1xvUmf8lvKoGfuy_8r8wmJ1V1SsgVIU-Me78",
-    "proof": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEk0WCoaLdMV7Rt1FUg4RgQ5HaXRgudInXtN6dWJonlmjxfVOY0VY_QgsvbN3q8mB30UJf9zX-8oyLN4f-Nn4Bsg"
+    "box": "BH_-i5O2sJzLPBsfpnE50x7fu3lboZh5ZceakiP_7QjWgpgQnDVjGe4jUcPComhjoT-XNbtgIwqVDGb9jwx51k8",
+    "proof": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAErHxirE9WxtBDEW3sRg7aW_conXqNAEGbS6D9Otkbsp76LlmqILfQL4YKY4eUVnS_s9S83C5cdf683zlEwlX-bQ"
   },
   "message": [
-    "avault-manager-replacement/1",
+    "afile-manager-replacement/1",
     "https://example.invalid",
     "fixture-account",
     "GlWly29U6St8F5n8DE7mAUrsfdscNLDAj-D9qoicG-o",
@@ -17,5 +17,5 @@
     "MCowBQYDK2VwAyEAjItNDccr-dMzkcphlxJ8Vivfm-7bAw-KhDVqTUDLm60",
     "pBV38BO6BDsKk0RugHkdQ4Yih5VoN_g1OWazbPwy5qM"
   ],
-  "signature": "vxuSMhZEuh161SxNv3NwYpi5_ePP9rLDQzVpEtuiwFPMLitFrqSSGIwDXxM7kF-fQh9xvOqBr68d_SLXdAiUPw"
+  "signature": "oPJTGKNGhDITPkJg9IW4-Lib-PaAACZSOEQUpPDhBFzXXT3qJQdJFX2HldZkeATiWKXoU9g7mrNU63IPJ3rsZQ"
 }

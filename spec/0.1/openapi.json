@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.1",
   "info": {
-    "title": "aVault agent HTTP binding",
+    "title": "aFile agent HTTP binding",
     "version": "0.1.0-draft",
     "description": "Interoperable discovery, requests and receipts. Read PROTOCOL.md for owner consent, custody and dispatch requirements."
   },
@@ -11,7 +11,7 @@
     }
   ],
   "paths": {
-    "/.well-known/avault": {
+    "/.well-known/afile": {
       "get": {
         "operationId": "discoverVault",
         "summary": "Discover an owner's chosen vault",
@@ -1636,7 +1636,7 @@
     },
     "parameters": {
       "Version": {
-        "name": "AVault-Version",
+        "name": "AFile-Version",
         "in": "header",
         "required": true,
         "schema": {
@@ -1645,7 +1645,7 @@
         }
       },
       "OptionalVersion": {
-        "name": "AVault-Version",
+        "name": "AFile-Version",
         "in": "header",
         "required": false,
         "schema": {

@@ -21,7 +21,7 @@ The device sends JSON to a known path on the selected HTTPS origin. Disable redi
 Sign the UTF-8 encoding of the following array using the compact serialization produced by JavaScript `JSON.stringify`. Use the same ordering of object members in the signed payload and in the envelope. Slashes stay unescaped. All fields in the example payload are literal protocol identifiers.
 
 ~~~json
-["avault-owner-1","https://vault.example","/owner/request",1800000000000,"YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWE",{"request_id":"req_example"}]
+["afile-owner-1","https://vault.example","/owner/request",1800000000000,"YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWE",{"request_id":"req_example"}]
 ~~~
 
 Verify the actual origin and path in the transcript, the key type, the signature and the device's current authority. Permit at most 60 seconds of clock skew. Reject duplicate nonces for that signing identity throughout the acceptance window. The reference server retains accepted nonces for 121 seconds.
@@ -34,11 +34,11 @@ After the device signs its approval, an explicit browser decision returns the co
 
 ## Owner journeys
 
-The reference provider optionally includes `invitation_code` in a successful signed `/owner/pair/info` response. The originating browser and owner client can use it to distinguish two pending invitations for the same assistant. Compute the SHA-256 digest of the UTF-8 string `avault-pairing-display/1`, a single LF and the canonical HTTPS owner pairing URL (`{origin}/pair/{pair_id}`). Format the first four digest bytes as eight uppercase hexadecimal digits with one space after the fourth digit. When this field is present, the reference clients compare it with the locally derived value and display it alongside the registered return address. The code conveys no authority. Clients of earlier providers can complete the normal signed decision without this optional field.
+The reference provider optionally includes `invitation_code` in a successful signed `/owner/pair/info` response. The originating browser and owner client can use it to distinguish two pending invitations for the same assistant. Compute the SHA-256 digest of the UTF-8 string `afile-pairing-display/1`, a single LF and the canonical HTTPS owner pairing URL (`{origin}/pair/{pair_id}`). Format the first four digest bytes as eight uppercase hexadecimal digits with one space after the fourth digit. When this field is present, the reference clients compare it with the locally derived value and display it alongside the registered return address. The code conveys no authority. Clients of earlier providers can complete the normal signed decision without this optional field.
 
 A provider that offers a scannable handoff encodes the owner-facing HTTPS invitation, for example `{origin}/pair/{pair_id}`. The initiating browser keeps its own continuation, state and callback. Scanning an invitation opens an owner screen. A return to the agent still requires the original browser and the existing consent and PKCE checks.
 
-For a reproducible example, `https://vault.example/pair/A7sj2` produces `6F05 6F07`.
+For a reproducible example, `https://vault.example/pair/A7sj2` produces `0C17 BE02`.
 
 | Operation | Owner calls and effects |
 | --- | --- |
@@ -98,7 +98,7 @@ An agent can receive the action result and an opaque receipt. The provider can o
 
 Providers that want to support browser request alerts in the reference owner clients can serve a public enrollment page at `/alerts/` and a public handoff at `/inbox`. The inbox handoff opens the provider-scoped inbox in the owner app. A browser alert carries a generic wake message and grants no authority to approve a request. The owner makes the decision inside the unlocked app. Browser permission and owner consent are separate steps.
 
-The enrollment page shows a fingerprint and an invitation at `/alert-invite/{id}`, where `id` is 32 random bytes encoded as unpadded base64url. The fingerprint is 24 lowercase hex digits displayed in six groups of four separated by single spaces. It binds the invitation, provider and browser subscription. The reference implementation computes it as the first 24 hex digits of SHA-256 over the UTF-8 compact JSON array `["avault-browser-alerts/1", origin, id, endpointHash]`. Here `endpointHash` is unpadded base64url SHA-256 of the subscription endpoint string. Clients compare the displayed fingerprints. Only the provider and browser need the actual subscription endpoint.
+The enrollment page shows a fingerprint and an invitation at `/alert-invite/{id}`, where `id` is 32 random bytes encoded as unpadded base64url. The fingerprint is 24 lowercase hex digits displayed in six groups of four separated by single spaces. It binds the invitation, provider and browser subscription. The reference implementation computes it as the first 24 hex digits of SHA-256 over the UTF-8 compact JSON array `["afile-browser-alerts/1", origin, id, endpointHash]`. Here `endpointHash` is unpadded base64url SHA-256 of the subscription endpoint string. Clients compare the displayed fingerprints. Only the provider and browser need the actual subscription endpoint.
 
 | Signed device POST | Payload | Successful response |
 | --- | --- | --- |

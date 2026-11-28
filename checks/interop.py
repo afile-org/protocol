@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Black-box checks for the aVault 0.1 agent-http, delivery-address and save-detail profiles."""
+"""Black-box checks for the aFile 0.1 agent-http, delivery-address and save-detail profiles."""
 from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
@@ -120,9 +120,9 @@ def main():
     _, host, port = base_origin
     host = "[" + host + "]" if ":" in host else host
     args.vault = "https://" + host + (f":{port}" if port != 443 else "")
-    token = None if args.pair else os.environ.get("AVAULT_ACCESS_TOKEN")
+    token = None if args.pair else os.environ.get("AFILE_ACCESS_TOKEN")
     if not (public_check or args.pair):
-        require(bool(token), "Set AVAULT_ACCESS_TOKEN for a dedicated test connection")
+        require(bool(token), "Set AFILE_ACCESS_TOKEN for a dedicated test connection")
     ctx = ssl.create_default_context()
     if args.ca:
         ctx.load_verify_locations(args.ca)
@@ -133,7 +133,7 @@ def main():
         if bearer is current_token:
             bearer = token
         require(origin(url) == base_origin, "Refusing a cross-origin request")
-        headers = {"AVault-Version": "0.1", "Accept": "application/json"}
+        headers = {"AFile-Version": "0.1", "Accept": "application/json"}
         if bearer:
             headers["Authorization"] = "Bearer " + bearer
         if data is not None:
@@ -150,7 +150,7 @@ def main():
             require(len(raw) <= 65536, "Oversized response")
             return response.status, json.loads(raw)
 
-    code, doc = call(args.vault.rstrip("/") + "/.well-known/avault", bearer=None)
+    code, doc = call(args.vault.rstrip("/") + "/.well-known/afile", bearer=None)
     require(code == 200 and "0.1" in doc["versions"] and "agent-http" in doc["profiles"], "Missing agent-http support")
     if args.directory:
         url = doc.get("directory_url")
@@ -209,9 +209,9 @@ def main():
         endpoint = oauth.get("registration_endpoint")
         require(isinstance(endpoint, str) and origin(endpoint) == base_origin,
                 "This provider must advertise a same-origin public registration endpoint for this check")
-        metadata = {"client_name": "aVault compatibility check", "redirect_uris": [callback],
+        metadata = {"client_name": "aFile compatibility check", "redirect_uris": [callback],
                     "token_endpoint_auth_method": "none", "grant_types": ["authorization_code"],
-                    "response_types": ["code"], "scope": "avault.request"}
+                    "response_types": ["code"], "scope": "afile.request"}
         code, client = call(endpoint, "POST", metadata, bearer=None)
         require(code == 201 and isinstance(client, dict) and isinstance(client.get("client_id"), str)
                 and client["client_id"].strip() and client.get("redirect_uris") == [callback]
@@ -249,14 +249,14 @@ def main():
         require(origin(oauth[field]) == base_origin, "Authorization endpoint changed origin")
     probe = base + "/requests/" + str(uuid.uuid4())
     with ExitStack() as cleanup:
-        other = None if args.pair else os.environ.get("AVAULT_OTHER_TOKEN")
+        other = None if args.pair else os.environ.get("AFILE_OTHER_TOKEN")
         if args.pair:
             # The release kit ships the Python host SDK alongside this independent HTTP test.
             sdk = Path(__file__).resolve().parents[1] / "python"
             if sdk.is_dir():
                 sys.path.insert(0, str(sdk))
             try:
-                from avault_agent import Vault, VaultError
+                from afile_agent import Vault, VaultError
             except ImportError:
                 raise ValueError("Extract the complete protocol kit to use --pair") from None
             vault = Vault(args.vault, cafile=args.ca)
@@ -276,10 +276,10 @@ def main():
                     raise ValueError("Provider declined pairing: " + str(error)) from None
                 cleanup.callback(disconnect, grant)
                 return grant
-            first = pair("aVault compatibility check")
+            first = pair("aFile compatibility check")
             token = first.access_token
             if args.isolation:
-                second = pair("aVault isolation check")
+                second = pair("aFile isolation check")
                 require(first.connection_id != second.connection_id and first.access_token != second.access_token,
                         "The provider returned the same connection for two separate grants")
                 other = second.access_token
@@ -287,8 +287,8 @@ def main():
     if args.pair:
         result.update(owner_pairing="passed", pkce="S256", test_connections=2 if args.isolation else 1,
                       disconnect="passed", revoked_token="rejected")
-    result.update(report_format="avault-interop/1", checked_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                  pairing_client="aVault Python SDK" if args.pair else "externally supplied grant")
+    result.update(report_format="afile-interop/1", checked_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                  pairing_client="aFile Python SDK" if args.pair else "externally supplied grant")
     if args.implementation is not None:
         result["implementation"] = args.implementation
     print(json.dumps(result))
@@ -335,7 +335,7 @@ def check_request(args, doc, profile, operation, payment, base, call, other):
         if other:
             require(refused(call(resource, bearer=other), 404, "not_found"), "Request not isolated between test connections")
             require(refused(call(resource + "/cancel", "POST", bearer=other), 404, "not_found"), "Cancellation not isolated between test connections")
-        require(call(resource, extra={"AVault-Version":"unsupported"})[0] == 400, "Unknown version accepted")
+        require(call(resource, extra={"AFile-Version":"unsupported"})[0] == 400, "Unknown version accepted")
         wrong_code, wrong = call(base + "/requests", "POST", dict(body, requested_fields=["postal_address", "extra"]), {"Idempotency-Key":str(uuid.uuid4())})
         require(wrong_code == 400 and isinstance(wrong, dict) and "error" in wrong and set(wrong) <= ERROR_FIELDS, "Unexpected field request accepted")
         if args.outcome != "canceled":

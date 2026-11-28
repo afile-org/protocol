@@ -1,10 +1,10 @@
-# aVault Protocol
+# aFile Protocol
 
 **Draft 0.1 · Agent-to-vault HTTP profile**
 
 Working draft updated November 24, 2026. [Revision notes](spec/0.1/CHANGELOG.md)
 
-The aVault Protocol lets an agent ask an owner’s chosen vault to perform a specific action using a private detail. For example, an agent can ask a vault to submit an address for an order. The owner sees the recipient and fields, the trusted device sends the address, and the agent receives a typed result. Implementers may build an agent, a vault, or both, and run them under their own domains.
+The aFile Protocol lets an agent ask an owner’s chosen vault to perform a specific action using a private detail. For example, an agent can ask a vault to submit an address for an order. The owner sees the recipient and fields, the trusted device sends the address, and the agent receives a typed result. Implementers may build an agent, a vault, or both, and run them under their own domains.
 
 ## Scope and roles
 
@@ -35,7 +35,7 @@ Uppercase requirement words have their BCP 14 meanings. The normative contract c
 
 ## Choosing and discovering a vault
 
-Start with an HTTPS origin explicitly chosen by the owner or configured by their organization. Fetch `GET /.well-known/avault` at that origin. This path is proposed for this draft. A minimal discovery document is:
+Start with an HTTPS origin explicitly chosen by the owner or configured by their organization. Fetch `GET /.well-known/afile` at that origin. This path is proposed for this draft. A minimal discovery document is:
 
 ~~~json
 {
@@ -66,25 +66,25 @@ The optional `id-number-form` profile requires `private_form_url`. It lets the o
 
 A provider MAY advertise an optional `owner_setup_url` for first-time owners, for example `https://vault.example/start`. This is a public, reusable HTTPS page on the discovery origin. It MUST omit credentials, query and fragment. Following it MUST NOT issue a grant, create a request or report completion to an agent. Agents MUST present it only for the owner-selected provider, without appending identifiers, callback parameters or tracking tokens. If absent, a host can ask the owner to open their existing vault. Implementers choose their own page path, content and installation method.
 
-The client MUST select an explicitly supported protocol version and profile. The API base and review URL MUST use the chosen HTTPS origin. Never forward a bearer token across an origin change. Fail closed on an unsupported version. Discovery describes available operations for the installation and MUST reveal no owner inventory. An installation can accept pre-registered OAuth clients directly. Independent installations require no aVault-operated directory, developer key, billing account, or default identity provider.
+The client MUST select an explicitly supported protocol version and profile. The API base and review URL MUST use the chosen HTTPS origin. Never forward a bearer token across an origin change. Fail closed on an unsupported version. Discovery describes available operations for the installation and MUST reveal no owner inventory. An installation can accept pre-registered OAuth clients directly. Independent installations require no aFile-operated directory, developer key, billing account, or default identity provider.
 
 ## Connection and authorization
 
 The reference provider also publishes the binding its browser, Mac and Android owner clients use for device-signed pairing, private save receipts and recipient delivery. A compatible vault may implement its own owner UI and approval architecture. [Owner device binding](spec/0.1/owner-device.md)
 
-Use OAuth authorization code with PKCE, exact registered redirect URIs, state validation, and access tokens scoped to the selected vault and connection. The owner sees the agent publisher and account being paired. Bind each request and status lookup to that connection. The agent host keeps tokens outside model context. Each API request carries the selected version in the `AVault-Version` header. The example uses the existing reference API path; the header identifies the specification revision.
+Use OAuth authorization code with PKCE, exact registered redirect URIs, state validation, and access tokens scoped to the selected vault and connection. The owner sees the agent publisher and account being paired. Bind each request and status lookup to that connection. The agent host keeps tokens outside model context. Each API request carries the selected version in the `AFile-Version` header. The example uses the existing reference API path; the header identifies the specification revision.
 
 1. Register a client ID, display identity and exact callback at the chosen provider. Registration can be manual. A provider MAY advertise RFC 7591 dynamic registration for public hosts. Registration grants no owner authority. Show self-supplied identities and exact return URLs during consent. [OAuth dynamic client registration](https://www.rfc-editor.org/rfc/rfc7591.html) A native host MAY use an HTTP loopback callback. The provider MUST require HTTPS for remote callbacks.
 2. Fetch `/.well-known/oauth-authorization-server` at the selected origin. Require the issuer to equal the serialized origin and both endpoints to use that HTTPS origin. Require S256 in `code_challenge_methods_supported`. Open the authorization endpoint in the owner's system browser with `response_type=code`, `client_id`, `redirect_uri`, a fresh random `state`, and an S256 `code_challenge`. The verifier stays in the host.
 3. The provider MUST bind the approval to this browser session, client and callback. The owner may decline or close the invitation. The host MUST verify the returned state before redeeming a code. Expired and consumed codes MUST fail.
 4. POST an `application/x-www-form-urlencoded` body to the token endpoint containing `grant_type=authorization_code`, `code`, `client_id`, `redirect_uri` and `code_verifier`. For this public-client profile, the response MUST contain a bearer `access_token`, `token_type`, a positive `expires_in` in seconds and an opaque `connection_id` for disconnect. The only authority granted is creating, observing and canceling scoped requests and disconnecting this connection. When a connection has no renewal grant, repeat pairing after expiry. Each use still requires an owner decision or an applicable rule.
-5. Use `Authorization: Bearer …` and `AVault-Version: 0.1` for authenticated resource calls. Serve these and OAuth responses with `Cache-Control: no-store`. Hosts MUST reject redirects on credential-bearing API calls. Browser authorization may redirect to the registered callback. A coordinator receives routing metadata, including recipient, operation, order identifier and timing. Request bodies, identifiers and idempotency keys MUST carry no private values intended for delivery.
+5. Use `Authorization: Bearer …` and `AFile-Version: 0.1` for authenticated resource calls. Serve these and OAuth responses with `Cache-Control: no-store`. Hosts MUST reject redirects on credential-bearing API calls. Browser authorization may redirect to the registered callback. A coordinator receives routing metadata, including recipient, operation, order identifier and timing. Request bodies, identifiers and idempotency keys MUST carry no private values intended for delivery.
 
 If the owner declines a connection, return to the previously validated registered callback with the original state and `error=access_denied`. A decline ends the invitation. The host must verify the callback and state before showing the outcome to the owner. [OAuth authorization errors](https://www.rfc-editor.org/rfc/rfc6749#section-4.1.2.1)
 
 OAuth metadata and S256 are specified in [RFC 8414](https://www.rfc-editor.org/rfc/rfc8414) and [RFC 7636](https://www.rfc-editor.org/rfc/rfc7636).
 
-A provider MAY advertise `refresh_token` in its grant types and `offline_access` in its supported scopes. An interested host can request `avault.request offline_access` at authorization. The owner MUST choose whether to allow persistent access and see its end date or duration. A short connection remains valid when the owner declines persistence. A renewable connection uses a fixed owner-approved deadline and short-lived access tokens. The host POSTs `grant_type=refresh_token`, `client_id` and its current `refresh_token` to the original issuer's token endpoint. Rotate both tokens, retain the connection ID, bind the exchange to the client, and revoke the family if a consumed refresh token is reused. Hosts MUST serialize renewal, store credentials privately, and pair again after an ambiguous exchange. The reference provider grants one hour of access at a time and caps an explicitly persistent connection at 30 days. [OAuth refresh tokens](https://www.rfc-editor.org/rfc/rfc6749.html#section-6) · [OAuth security best current practice](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14)
+A provider MAY advertise `refresh_token` in its grant types and `offline_access` in its supported scopes. An interested host can request `afile.request offline_access` at authorization. The owner MUST choose whether to allow persistent access and see its end date or duration. A short connection remains valid when the owner declines persistence. A renewable connection uses a fixed owner-approved deadline and short-lived access tokens. The host POSTs `grant_type=refresh_token`, `client_id` and its current `refresh_token` to the original issuer's token endpoint. Rotate both tokens, retain the connection ID, bind the exchange to the client, and revoke the family if a consumed refresh token is reused. Hosts MUST serialize renewal, store credentials privately, and pair again after an ambiguous exchange. The reference provider grants one hour of access at a time and caps an explicitly persistent connection at 30 days. [OAuth refresh tokens](https://www.rfc-editor.org/rfc/rfc6749.html#section-6) · [OAuth security best current practice](https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14)
 
 A vault MAY issue an opaque, connection-scoped detail reference. An agent MUST be able to initiate a request using only a field type. A reference grants no right to retrieve a value. The owner selects a saved item or adds one privately. The trusted client MUST bind authorization to the exact agent, operation, recipient, business object, field set, item version, expiry, and use limit. Account login, possession of a review URL, or an agent’s natural-language explanation cannot authorize delivery.
 
@@ -92,7 +92,7 @@ A vault MAY allow an owner to create a recurring address rule following a confir
 
 ### Public client registration
 
-When the issuer advertises a same-origin `registration_endpoint`, a public assistant can submit a JSON registration with its display name, exact callback, `token_endpoint_auth_method` set to `none`, `response_types` containing `code` and `grant_types` containing `authorization_code`. The initial scope is `avault.request`. A host asking for an ongoing connection can request `refresh_token` and `offline_access` when the issuer advertises them. The owner chooses the actual grant during pairing.
+When the issuer advertises a same-origin `registration_endpoint`, a public assistant can submit a JSON registration with its display name, exact callback, `token_endpoint_auth_method` set to `none`, `response_types` containing `code` and `grant_types` containing `authorization_code`. The initial scope is `afile.request`. A host asking for an ongoing connection can request `refresh_token` and `offline_access` when the issuer advertises them. The owner chooses the actual grant during pairing.
 
 The host validates the returned public client ID, callback list and authentication method before saving its registration. A local host can bind an available loopback port before registering its exact return URI. It can reuse that same identity after a declined invitation or a disconnected grant. A hosted application keeps the redirect handler and each pending PKCE exchange in the initiating user's host session. An issuer with operator-managed registration can omit the registration endpoint. [Public client registration](https://www.rfc-editor.org/rfc/rfc7591) · [Native app loopback redirects](https://www.rfc-editor.org/rfc/rfc8252#section-7.3)
 
@@ -108,7 +108,7 @@ A trusted client that authenticates to a recipient using a saved API key MUST ke
 POST /v1/requests HTTP/1.1
 Host: vault.example
 Authorization: Bearer <connection-token>
-AVault-Version: 0.1
+AFile-Version: 0.1
 Content-Type: application/json
 Idempotency-Key: address-order-1846-attempt-1
 
@@ -213,7 +213,7 @@ HTTP polling is the required baseline. MCP maps `request_save`, `request_use`, `
 
 ## Conformance and governance
 
-A stable release requires a separately authored agent to complete the full flow against both the reference vault and an independently implemented vault. Run shared fixtures for discovery, exact result fields, declined and expired requests, cross-connection lookups, conflicting replays, offline devices, changed approvals, and revocation racing dispatch. Run the suite using a self-hosted origin with outbound access to aVault-operated services disabled. Record versions, profile names, and results.
+A stable release requires a separately authored agent to complete the full flow against both the reference vault and an independently implemented vault. Run shared fixtures for discovery, exact result fields, declined and expired requests, cross-connection lookups, conflicting replays, offline devices, changed approvals, and revocation racing dispatch. Run the suite using a self-hosted origin with outbound access to aFile-operated services disabled. Record versions, profile names, and results.
 
 Publish protocol proposals, decisions, versioned schemas, fixtures, changelogs and tagged specifications. Any implementer may propose a change with a compatibility and privacy analysis. Security reports may be coordinated privately before disclosure. Core compatibility must be reproducible from published tests. Commercial hosting and partner agreements are optional.
 

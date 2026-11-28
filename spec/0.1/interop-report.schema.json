@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "aVault provider request check, report version 1",
+  "title": "aFile provider request check, report version 1",
   "description": "Observations from a successful request check. This report contains only public provider information, outcomes and the optional implementation label.",
   "type": "object",
   "additionalProperties": false,
@@ -11,7 +11,7 @@
     "device_custody", "recipient_acceptance"
   ],
   "properties": {
-    "report_format": { "const": "avault-interop/1" },
+    "report_format": { "const": "afile-interop/1" },
     "checked_at": { "type": "string", "format": "date-time" },
     "vault": {
       "type": "string", "format": "uri",
@@ -24,7 +24,7 @@
       "items": [{ "const": "agent-http" }, { "enum": ["delivery-address", "save-detail", "payment-method-setup", "order-status", "setup-invitation"] }],
       "additionalItems": false
     },
-    "pairing_client": { "enum": ["aVault Python SDK", "externally supplied grant"] },
+    "pairing_client": { "enum": ["aFile Python SDK", "externally supplied grant"] },
     "observed_outcome": { "enum": ["canceled", "confirmed", "declined", "expired"] },
     "replay": { "const": "passed" },
     "changed_replay": { "$ref": "#/definitions/observation" },
@@ -45,7 +45,7 @@
     "disconnect": { "const": "passed" },
     "revoked_token": { "const": "rejected" }
   },
-  "if": { "properties": { "pairing_client": { "const": "aVault Python SDK" } } },
+  "if": { "properties": { "pairing_client": { "const": "aFile Python SDK" } } },
   "then": { "required": ["owner_pairing", "pkce", "test_connections", "disconnect", "revoked_token"] },
   "else": { "properties": {
     "owner_pairing": false, "pkce": false, "test_connections": false, "disconnect": false, "revoked_token": false

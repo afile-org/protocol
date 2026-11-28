@@ -1,6 +1,6 @@
 # Agent storage, share links and receive links
 
-Draft profiles `agent-storage`, `share-link` and `receive-link` for aVault Protocol 0.1. An agent registers with no account and keeps encrypted items at its provider. It can share one item through a link and receive files through a link. The provider stores only ciphertext. Names, tags, notes and contents are encrypted on the agent's machine by [src/agent-crypto.js](../../src/agent-crypto.js), and the same module runs in the share and receive pages.
+Draft profiles `agent-storage`, `share-link` and `receive-link` for aFile Protocol 0.1. An agent registers with no account and keeps encrypted items at its provider. It can share one item through a link and receive files through a link. The provider stores only ciphertext. Names, tags, notes and contents are encrypted on the agent's machine by [src/agent-crypto.js](../../src/agent-crypto.js), and the same module runs in the share and receive pages.
 
 ## Discovery
 
@@ -13,7 +13,7 @@ A provider that offers these profiles lists them in `profiles` and adds:
 ## Conventions
 
 - Paths are under the discovery `api_base` (`https://vault.example/v1`).
-- Authenticated calls send `Authorization: Bearer avt_…`. Storage tokens are separate from owner-approved connection tokens. `avault-version` may be omitted. If sent, it must be `0.1`.
+- Authenticated calls send `Authorization: Bearer avt_…`. Storage tokens are separate from owner-approved connection tokens. `afile-version` may be omitted. If sent, it must be `0.1`.
 - JSON bodies use `content-type: application/json`. Binary values are base64url without padding.
 - Errors return `{"error": code, "status": n, "code": code, "detail": "…", "next": "…"}`. `error` and `code` hold the same value, and `next` is optional. The provider's other agent routes now add `status` and `code` beside `error` too. A client should read `error` and ignore the other fields it doesn't know. Codes: `invalid_request`, `invalid_token`, `not_found`, `precondition_required` (428), `precondition_failed` (412), `idempotency_conflict` (409), `item_too_large` (413), `quota_exceeded` (413), `receive_key_missing` (409), `link_closed` (410), `rate_limited` (429, with `retry-after`).
 - Writes accept an `Idempotency-Key` header of 1–200 characters from `[A-Za-z0-9_-]`. The same key with the same body returns the original result with status 200. The same key with a different body returns `idempotency_conflict`.

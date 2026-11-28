@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "aVault draft 0.1 signed owner receipt response",
+  "title": "aFile draft 0.1 signed owner receipt response",
   "type": "object",
   "required": [
     "request_id",
