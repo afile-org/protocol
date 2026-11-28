@@ -1,0 +1,21 @@
+{
+  "description": "Public test vector. The illustrative offline key is bytes 0 through 31.",
+  "offline": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "origin": "https://example.invalid",
+  "manager": "MCowBQYDK2VwAyEAJtwpkQ7CkS0Lr2jHivUlQtGOvgMAkPAtmw0Qctsn5wc",
+  "descriptor": {
+    "box": "BAhJxgvFhf2hjQl_coR67A4JEhLSO9owsCn9EqDgU2P9SQdzAnL1xvUmf8lvKoGfuy_8r8wmJ1V1SsgVIU-Me78",
+    "proof": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEk0WCoaLdMV7Rt1FUg4RgQ5HaXRgudInXtN6dWJonlmjxfVOY0VY_QgsvbN3q8mB30UJf9zX-8oyLN4f-Nn4Bsg"
+  },
+  "message": [
+    "avault-manager-replacement/1",
+    "https://example.invalid",
+    "fixture-account",
+    "GlWly29U6St8F5n8DE7mAUrsfdscNLDAj-D9qoicG-o",
+    "ph_MONIvsuix27STEGpqitJGjlMUj423faW-zuKco4Q",
+    "Nip-favDSc7X1-IgfmCGeDtNTEvoWsG3i97BiJWB-3A",
+    "MCowBQYDK2VwAyEAjItNDccr-dMzkcphlxJ8Vivfm-7bAw-KhDVqTUDLm60",
+    "pBV38BO6BDsKk0RugHkdQ4Yih5VoN_g1OWazbPwy5qM"
+  ],
+  "signature": "vxuSMhZEuh161SxNv3NwYpi5_ePP9rLDQzVpEtuiwFPMLitFrqSSGIwDXxM7kF-fQh9xvOqBr68d_SLXdAiUPw"
+}

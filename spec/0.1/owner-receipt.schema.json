@@ -1,0 +1,319 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aVault draft 0.1 signed owner receipt response",
+  "type": "object",
+  "required": [
+    "request_id",
+    "agent",
+    "agent_label",
+    "agent_access",
+    "operation",
+    "timeline",
+    "agent_view"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "agent": {
+      "type": "string",
+      "minLength": 1
+    },
+    "agent_label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "agent_access": {
+      "enum": [
+        "active",
+        "renewal_needed",
+        "expired",
+        "disconnected"
+      ]
+    },
+    "operation": {
+      "enum": [
+        "orders.set_delivery_address",
+        "vault.save_detail",
+        "payments.save_method",
+        "orders.get_status",
+        "vault.request_setup"
+      ]
+    },
+    "recipient": {
+      "type": "string",
+      "minLength": 1
+    },
+    "order_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rule_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "detail_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timeline": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "state",
+          "at"
+        ],
+        "properties": {
+          "state": {
+            "anyOf": [
+              {
+                "$ref": "messages.schema.json#/definitions/stateOnly/properties/state"
+              },
+              {
+                "const": "confirmed"
+              }
+            ]
+          },
+          "at": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "agent_view": {
+      "oneOf": [
+        {
+          "$ref": "messages.schema.json#/definitions/created"
+        },
+        {
+          "$ref": "messages.schema.json#/definitions/stateOnly"
+        },
+        {
+          "$ref": "messages.schema.json#/definitions/addressConfirmed"
+        },
+        {
+          "$ref": "messages.schema.json#/definitions/saveConfirmed"
+        },
+        {
+          "$ref": "messages.schema.json#/definitions/orderStatusConfirmed"
+        },
+        {
+          "$ref": "messages.schema.json#/definitions/setupConfirmed"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "enum": [
+              "orders.set_delivery_address",
+              "orders.get_status"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "recipient",
+          "order_id"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "detail_type"
+              ]
+            }
+          ]
+        },
+        "properties": {
+          "agent_view": {
+            "not": {
+              "$ref": "messages.schema.json#/definitions/saveConfirmed"
+            }
+          }
+        }
+      },
+      "else": {
+        "if": {
+          "properties": {
+            "operation": {
+              "const": "vault.request_setup"
+            }
+          }
+        },
+        "then": {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "detail_type"
+                ]
+              },
+              {
+                "required": [
+                  "order_id"
+                ]
+              },
+              {
+                "required": [
+                  "recipient"
+                ]
+              },
+              {
+                "required": [
+                  "rule_id"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "agent_view": {
+              "oneOf": [
+                {
+                  "$ref": "messages.schema.json#/definitions/created"
+                },
+                {
+                  "$ref": "messages.schema.json#/definitions/stateOnly"
+                },
+                {
+                  "$ref": "messages.schema.json#/definitions/setupConfirmed"
+                }
+              ]
+            }
+          }
+        },
+        "else": {
+          "required": [
+            "detail_type"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "recipient"
+                ]
+              },
+              {
+                "required": [
+                  "order_id"
+                ]
+              },
+              {
+                "required": [
+                  "rule_id"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "agent_view": {
+              "not": {
+                "anyOf": [
+                  {
+                    "$ref": "messages.schema.json#/definitions/addressConfirmed"
+                  },
+                  {
+                    "$ref": "messages.schema.json#/definitions/orderStatusConfirmed"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "payments.save_method"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "detail_type": {
+            "const": "payment_method"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "vault.save_detail"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "detail_type": {
+            "$ref": "messages.schema.json#/definitions/saveRequest/properties/detail_type"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "orders.get_status"
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "rule_id"
+          ]
+        },
+        "properties": {
+          "agent_view": {
+            "not": {
+              "$ref": "messages.schema.json#/definitions/addressConfirmed"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "agent_view": {
+            "not": {
+              "$ref": "messages.schema.json#/definitions/orderStatusConfirmed"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "vault.request_setup"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "agent_view": {
+            "not": {
+              "$ref": "messages.schema.json#/definitions/setupConfirmed"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
