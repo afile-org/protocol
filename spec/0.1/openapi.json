@@ -381,7 +381,7 @@
       "get": {
         "operationId": "openPrivateSaveLink",
         "summary": "Open a private entry screen for an owner without connecting an agent",
-        "description": "Available when discovery advertises private-save-link. The URL carries only an advertised detail type. Opening it creates no request or grant and exposes no status to the assistant.",
+        "description": "Available when discovery advertises private-save-link. The URL carries only an advertised detail type. Opening it creates no request or grant and exposes no status to the agent.",
         "parameters": [
           {
             "in": "path",

@@ -1,6 +1,6 @@
 # Payment method setup
 
-Draft 0.1 defines a way for a personal agent to ask an owner to save a payment method privately. A calendar assistant and a travel assistant can both use it. Each receives a confirmation only for its own invitation.
+Draft 0.1 defines a way for a personal agent to ask an owner to save a payment method privately. A calendar agent and a travel agent can both use it. Each receives a confirmation only for its own invitation.
 
 ## Agent and provider contract
 
@@ -18,13 +18,13 @@ Creation, replay, cancellation, expiry and connection isolation follow the priva
 
 The receipt MUST omit the merchant, processor, card brand, last four, expiry, tokens, alias and existing-item status. This operation confers no purchase, billing, verification, refund or delegation authority. Persist a verified method independently of the notification and retry lost acknowledgments without another enrollment. Disconnect and expiry apply to pending agent requests. They cannot undo a completed merchant enrollment.
 
-If the vault also supports `private-save-link`, a chat assistant can present `/save/payment_method` on the owner's vault origin. Opening that URL creates no request, embeds no merchant and returns no completion. Existing `save_detail_types` describe the separate private entry operation. Implementations can support the payment profile with any processor that meets its guarantees. [Base protocol](../../PROTOCOL.md) · [Message schema](messages.schema.json)
+If the vault also supports `private-save-link`, a chat agent can present `/save/payment_method` on the owner's vault origin. Opening that URL creates no request, embeds no merchant and returns no completion. Existing `save_detail_types` describe the separate private entry operation. Implementations can support the payment profile with any processor that meets its guarantees. [Base protocol](../../PROTOCOL.md) · [Message schema](messages.schema.json)
 
 ## Reference merchant binding
 
 The reference adapter replaces a customer’s earlier unclaimed invitation when the merchant issues a fresh one. Sessions already claimed retain their individual device bindings. If a customer reports an exposed link, the merchant should also check for an already-open Checkout Session in its processor account and expire it if needed.
 
-Hosted entry requires a browser controlled by the owner. An assistant or extension with access to the browser's screen, keystrokes or page contents can observe entry there. Keep these permissions outside the agent environment. A provider can supply an independently trusted owner device for the same agent profile.
+Hosted entry requires a browser controlled by the owner. An agent or extension with access to the browser's screen, keystrokes or page contents can observe entry there. Keep these permissions outside the agent environment. A provider can supply an independently trusted owner device for the same agent profile.
 
 This optional binding connects a trusted owner device to a merchant-operated Stripe adapter. The merchant maps a signed-in customer to a Stripe customer on its own backend, generates a random invitation and privately delivers `https://merchant.example/card-setup#INVITATION` to that customer. The 43-character base64url fragment represents 32 random bytes. A customer ID supplied by an agent, URL parameter or unverified body is insufficient proof of customer ownership.
 
