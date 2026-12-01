@@ -92,7 +92,7 @@ The device checks the binding when opening the review and again before sending t
 
 Use `/owner/access/pause` and `/owner/access/resume` with `connection_id` to control one agent. An empty payload applies the control to the owner at this provider. Verify the returned `paused` boolean and `canceled` count. A provider-wide resume retains individual pauses. Canceled requests stay canceled.
 
-An agent can receive the action result and an opaque receipt. The provider can observe connection identity, request type, state and timing. The local private entry, merchant credential, payment alias, private document and exported archive passphrase stay outside those messages. A selected merchant receives the fields the owner explicitly approved. [Agent protocol](../../PROTOCOL.md) · [Payment method setup](payment-method-setup.md) · [Reference merchant connector](../../RUNNING.md#merchant-connector-contract)
+An agent can receive the action result and an opaque receipt. The provider can observe connection identity, request type, state and timing. The local private entry, merchant credential, payment alias, private document and exported archive passphrase stay outside those messages. A selected merchant receives the fields the owner explicitly approved. [Agent protocol](../../PROTOCOL.md) · [Payment method setup](payment-method-setup.md)
 
 ## Optional browser notification binding
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Black-box checks for the aFile 0.1 agent-http, delivery-address and save-detail profiles."""
+"""Black-box checks for the aFile 0.2 agent-http, delivery-address and save-detail profiles."""
 from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
@@ -39,7 +39,7 @@ ERROR_FIELDS = {"error", "status", "code", "detail", "next"}
 
 
 def refused(result, status, code):
-    """A refusal with this status and error code. Providers may add problem details beside "error"."""
+    """A refusal with this status and error code. Servers may add problem details beside "error"."""
     found, body = result
     return (found == status and isinstance(body, dict) and body.get("error") == code
             and set(body) <= ERROR_FIELDS and body.get("code", code) == code)
@@ -52,7 +52,7 @@ def require(condition, message):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("vault", help="Owner-chosen HTTPS provider origin")
+    parser.add_argument("server", help="Owner-chosen HTTPS server origin")
     parser.add_argument("--recipient")
     types = ["postal_address","email","phone","membership","secure_note","api_key","password","id_number","document","payment_method"]
     parser.add_argument("--pair", action="store_true", help="Obtain a temporary test grant through owner consent and disconnect it after the check")
@@ -60,7 +60,7 @@ def main():
     parser.add_argument("--client-id", help="Use an existing public client instead of registering one")
     parser.add_argument("--callback", help="Exact registered HTTP loopback return for --client-id")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--directory", action="store_true", help="Read the provider’s public integration directory before pairing")
+    mode.add_argument("--directory", action="store_true", help="Read the server’s public integration directory before pairing")
     mode.add_argument("--order-status", choices=["pending", "processing", "shipped", "delivered", "canceled", "unknown"],
                       help="Check a read-only order request. Supply the shop’s expected public status for --complete.")
     mode.add_argument("--setup", action="store_true", help="Check a paired private setup invitation and the owner’s optional ready reply")
@@ -68,7 +68,7 @@ def main():
     mode.add_argument("--link-type", choices=types, help="Check an unpaired private save link without an agent token")
     mode.add_argument("--form-profile", choices=["membership-form", "document-upload-form", "id-number-form"],
                       help="Verify website form discovery without an account or a submission")
-    mode.add_argument("--register-callback", metavar="URL", help="Create one public client at a provider offering registration. No owner grant is requested.")
+    mode.add_argument("--register-callback", metavar="URL", help="Create one public client at a server offering registration. No owner grant is requested.")
     parser.add_argument("--implementation", metavar="NAME_VERSION", help="Public implementation name and version to include in the request-check report")
     parser.add_argument("--order", help="Dedicated merchant test order")
     parser.add_argument("--ca", help="Optional additional CA certificate")
@@ -97,7 +97,7 @@ def main():
     if not (args.setup or args.save_type or public_check or (args.recipient and args.order)):
         parser.error("Choose --directory, --setup, --form-profile, --link-type, --save-type, --register-callback or supply both --recipient and --order")
     if args.directory and (args.recipient or args.order or args.outcome != "canceled"):
-        parser.error("A directory check takes only the provider origin and optional CA")
+        parser.error("A directory check takes only the server origin and optional CA")
     if args.form_profile and (args.recipient or args.order or args.outcome != "canceled"):
         parser.error("Website form discovery has no recipient, order or agent-visible outcome")
     if args.register_callback and (args.recipient or args.order or args.outcome != "canceled"):
@@ -105,9 +105,9 @@ def main():
     if args.link_type and (args.recipient or args.order or args.outcome != "canceled"):
         parser.error("Private save links have no recipient, order or observable completion")
     profile = "private-save-link" if args.link_type else ("save-detail" if args.save_type else "delivery-address")
-    operation = "vault.save_detail" if args.save_type else "orders.set_delivery_address"
+    operation = "details.save" if args.save_type else "orders.set_delivery_address"
     if args.setup:
-        profile, operation = "setup-invitation", "vault.request_setup"
+        profile, operation = "setup-invitation", "details.request_setup"
     if args.order_status:
         profile, operation = "order-status", "orders.get_status"
     payment = "payment_method" in (args.save_type, args.link_type)
@@ -115,11 +115,11 @@ def main():
         operation = "payments.save_method"
         if args.save_type:
             profile = "payment-method-setup"
-    base_origin = origin(args.vault)
-    require(urlsplit(args.vault).path in ("", "/") and "?" not in args.vault, "Supply only an origin")
+    base_origin = origin(args.server)
+    require(urlsplit(args.server).path in ("", "/") and "?" not in args.server, "Supply only an origin")
     _, host, port = base_origin
     host = "[" + host + "]" if ":" in host else host
-    args.vault = "https://" + host + (f":{port}" if port != 443 else "")
+    args.server = "https://" + host + (f":{port}" if port != 443 else "")
     token = None if args.pair else os.environ.get("AFILE_ACCESS_TOKEN")
     if not (public_check or args.pair):
         require(bool(token), "Set AFILE_ACCESS_TOKEN for a dedicated test connection")
@@ -133,7 +133,7 @@ def main():
         if bearer is current_token:
             bearer = token
         require(origin(url) == base_origin, "Refusing a cross-origin request")
-        headers = {"AFile-Version": "0.1", "Accept": "application/json"}
+        headers = {"AFile-Version": "0.2", "Accept": "application/json"}
         if bearer:
             headers["Authorization"] = "Bearer " + bearer
         if data is not None:
@@ -150,14 +150,14 @@ def main():
             require(len(raw) <= 65536, "Oversized response")
             return response.status, json.loads(raw)
 
-    code, doc = call(args.vault.rstrip("/") + "/.well-known/afile", bearer=None)
-    require(code == 200 and "0.1" in doc["versions"] and "agent-http" in doc["profiles"], "Missing agent-http support")
+    code, doc = call(args.server.rstrip("/") + "/.well-known/afile", bearer=None)
+    require(code == 200 and "0.2" in doc["versions"] and "agent-http" in doc["profiles"], "Missing agent-http support")
     if args.directory:
         url = doc.get("directory_url")
-        require(origin(url) == base_origin and "?" not in url, "Expected a public directory on the vault origin")
+        require(origin(url) == base_origin and "?" not in url, "Expected a public directory on the server origin")
         code, listing = call(url, bearer=None)
         require(code == 200 and isinstance(listing, dict) and set(listing) == {"version", "operations", "integrations"}
-                and listing["version"] == "0.1", "Invalid public directory")
+                and listing["version"] == "0.2", "Invalid public directory")
         ops = listing["operations"]
         require(isinstance(ops, list) and all(isinstance(op, str) and op in doc["operations"] for op in ops)
                 and len(set(ops)) == len(ops), "Invalid directory operation")
@@ -184,15 +184,15 @@ def main():
             key = (entry["kind"], entry["id"])
             require(key not in seen, "Duplicate public listing")
             seen.add(key)
-        print(json.dumps({"vault": args.vault, "directory": "passed", "operations": len(ops), "integrations": len(entries)}))
+        print(json.dumps({"server": args.server, "directory": "passed", "operations": len(ops), "integrations": len(entries)}))
         return
     if args.form_profile:
         require(args.form_profile in doc["profiles"], "Missing requested website form profile")
         link = doc.get("private_form_url")
         require(isinstance(link, str) and origin(link) == base_origin and "?" not in link
                 and "\\" not in link and all(ord(c) > 32 and ord(c) != 127 for c in link),
-                "Expected a public form URL on the selected vault origin")
-        print(json.dumps({"vault": args.vault, "profile": args.form_profile, "url": link,
+                "Expected a public form URL on the selected server origin")
+        print(json.dumps({"server": args.server, "profile": args.form_profile, "url": link,
                           "discovery": "passed", "owner_delivery": "unverified"}))
         return
     if args.register_callback:
@@ -202,13 +202,13 @@ def main():
                 and "?" not in callback and "#" not in callback and all(ord(c) > 32 and ord(c) != 127 for c in callback)
                 and (target.scheme == "https" or (target.scheme == "http" and target.hostname in ("127.0.0.1", "::1") and target.port)),
                 "Choose your own exact HTTPS or loopback callback")
-        issuer = args.vault.rstrip("/")
+        issuer = args.server.rstrip("/")
         code, oauth = call(issuer + "/.well-known/oauth-authorization-server", bearer=None)
         require(code == 200 and oauth.get("issuer") == issuer and "S256" in oauth.get("code_challenge_methods_supported", []),
                 "Expected the selected OAuth issuer with S256 pairing")
         endpoint = oauth.get("registration_endpoint")
         require(isinstance(endpoint, str) and origin(endpoint) == base_origin,
-                "This provider must advertise a same-origin public registration endpoint for this check")
+                "This server must advertise a same-origin public registration endpoint for this check")
         metadata = {"client_name": "aFile compatibility check", "redirect_uris": [callback],
                     "token_endpoint_auth_method": "none", "grant_types": ["authorization_code"],
                     "response_types": ["code"], "scope": "afile.request"}
@@ -217,13 +217,13 @@ def main():
                 and client["client_id"].strip() and client.get("redirect_uris") == [callback]
                 and client.get("token_endpoint_auth_method") == "none" and not {"client_secret", "access_token", "refresh_token"}.intersection(client),
                 "Expected a public client ID with the exact requested callback and no owner grant")
-        print(json.dumps({"vault": issuer, "public_registration": "passed", "client_id": client["client_id"],
+        print(json.dumps({"server": issuer, "public_registration": "passed", "client_id": client["client_id"],
                           "callback": callback, "owner_pairing": "unverified"}))
         return
     require(profile in doc["profiles"], "Missing requested profile")
     if {"document-upload-form", "membership-form", "id-number-form"}.intersection(doc["profiles"]):
         require("private_form_url" in doc, "Website form profiles require a public owner form link")
-    for field in ("owner_setup_url", "private_form_url", "provider_info_url", "directory_url"):
+    for field in ("owner_setup_url", "private_form_url", "server_info_url", "directory_url"):
         if field not in doc:
             continue
         setup = doc[field]
@@ -232,18 +232,18 @@ def main():
         require("payment-method-setup" in doc["profiles"] and operation in doc["operations"], "Missing payment method setup")
     if args.link_type:
         require(payment or args.link_type in doc.get("save_detail_types", []), "Missing requested link type")
-        link = args.vault.rstrip("/") + "/save/" + args.link_type
+        link = args.server.rstrip("/") + "/save/" + args.link_type
         with transport.open(Request(link, headers={"Accept":"text/html"}), timeout=15) as response:
             require(response.status == 200 and response.headers.get_content_type() == "text/html", "Expected an owner entry page")
-        print(json.dumps({"vault":args.vault,"profiles":["agent-http",profile],"url":link,"handoff":"available","owner_save":"unverified"}))
+        print(json.dumps({"server": args.server,"profiles":["agent-http",profile],"url":link,"handoff":"available","owner_save":"unverified"}))
         return
     if args.save_type and not payment:
         require(args.save_type in doc.get("save_detail_types",[]), "Missing requested save type")
     base = doc["api_base"].rstrip("/")
     require(origin(base) == base_origin and not urlsplit(base).query, "Invalid API base")
     require(operation in doc["operations"], "Missing declared operation")
-    code, oauth = call(args.vault.rstrip("/") + "/.well-known/oauth-authorization-server", bearer=None)
-    require(code == 200 and oauth["issuer"] == args.vault.rstrip("/"), "Incorrect authorization issuer")
+    code, oauth = call(args.server.rstrip("/") + "/.well-known/oauth-authorization-server", bearer=None)
+    require(code == 200 and oauth["issuer"] == args.server.rstrip("/"), "Incorrect authorization issuer")
     require("S256" in oauth["code_challenge_methods_supported"], "S256 pairing required")
     for field in ("authorization_endpoint", "token_endpoint"):
         require(origin(oauth[field]) == base_origin, "Authorization endpoint changed origin")
@@ -256,10 +256,10 @@ def main():
             if sdk.is_dir():
                 sys.path.insert(0, str(sdk))
             try:
-                from afile_agent import Vault, VaultError
+                from afile_sdk import AFileServer, AFileServerError
             except ImportError:
                 raise ValueError("Extract the complete protocol kit to use --pair") from None
-            vault = Vault(args.vault, cafile=args.ca)
+            server = AFileServer(args.server, cafile=args.ca)
             def disconnect(grant):
                 target = base + "/connections/" + quote(grant.connection_id, safe="") + "/disconnect"
                 require(call(target, "POST", bearer=grant.access_token) == (200, {"state":"disconnected"}),
@@ -267,13 +267,13 @@ def main():
                 require(refused(call(probe, bearer=grant.access_token), 401, "invalid_token"),
                         "A disconnected test grant still had access")
             def pair(label):
-                print("Open the URL on this computer and review the connection in your vault.", file=sys.stderr)
+                print("Open the URL on this computer and review the connection in aFile.", file=sys.stderr)
                 try:
-                    grant = vault.pair_local(
+                    grant = server.pair_local(
                         name=None if args.client_id else label, client_id=args.client_id, redirect_uri=args.callback,
                         present=lambda url: print(url, file=sys.stderr, flush=True), timeout=args.timeout)
-                except VaultError as error:
-                    raise ValueError("Provider declined pairing: " + str(error)) from None
+                except AFileServerError as error:
+                    raise ValueError("Server declined pairing: " + str(error)) from None
                 cleanup.callback(disconnect, grant)
                 return grant
             first = pair("aFile compatibility check")
@@ -281,7 +281,7 @@ def main():
             if args.isolation:
                 second = pair("aFile isolation check")
                 require(first.connection_id != second.connection_id and first.access_token != second.access_token,
-                        "The provider returned the same connection for two separate grants")
+                        "The server returned the same connection for two separate grants")
                 other = second.access_token
         result, probe = check_request(args, doc, profile, operation, payment, base, call, other)
     if args.pair:
@@ -295,7 +295,7 @@ def main():
 
 
 def check_request(args, doc, profile, operation, payment, base, call, other):
-    base_origin = origin(args.vault)
+    base_origin = origin(args.server)
     body = {"operation": "orders.set_delivery_address", "recipient": args.recipient, "order_id": args.order, "requested_fields": ["postal_address"]}
     if args.save_type:
         body = {"operation": operation, "detail_type": args.save_type}
@@ -311,12 +311,12 @@ def check_request(args, doc, profile, operation, payment, base, call, other):
     if payment:
         body = {"operation": operation}
         choices = doc.get("save_detail_types", [])
-        changed = {"operation": "vault.save_detail", "detail_type": choices[0]} if choices and "vault.save_detail" in doc["operations"] else None
+        changed = {"operation": "details.save", "detail_type": choices[0]} if choices and "details.save" in doc["operations"] else None
     if args.setup:
         body = {"operation": operation}
         expected_result = {"owner_status": "ready"}
         types = doc.get("save_detail_types", [])
-        changed = {"operation": "vault.save_detail", "detail_type": types[0]} if types and "vault.save_detail" in doc["operations"] else None
+        changed = {"operation": "details.save", "detail_type": types[0]} if types and "details.save" in doc["operations"] else None
     key = {"Idempotency-Key": str(uuid.uuid4())}
     code, pending = call(base + "/requests", "POST", body, key)
     require(code == 201 and set(pending) == {"request_id","state","review_url","expires_at"} and pending["state"] == "awaiting_owner", "Invalid new request")
@@ -364,7 +364,7 @@ def check_request(args, doc, profile, operation, payment, base, call, other):
         require(set(final) == {"request_id","state"}, "Unexpected terminal fields")
     repeat_code, repeat_final = call(resource + "/cancel", "POST")
     require(repeat_code == 200 and final == repeat_final, "Terminal cancel must be stable")
-    return {"vault":args.vault,"version":"0.1","profiles":["agent-http",profile],
+    return {"server": args.server,"version":"0.2","profiles":["agent-http",profile],
                       "replay":"passed","changed_replay":"passed" if changed else "unverified","cancel":"passed","isolation":"passed" if other else "unverified",
                       **({"setup_reply": "passed" if args.outcome == "confirmed" else "unverified"} if args.setup else {}),
                       **({"order_status_share":"passed" if args.outcome=="confirmed" else "unverified"} if args.order_status else {}),

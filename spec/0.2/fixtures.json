@@ -1,0 +1,668 @@
+[
+  {
+    "shape": "addressRequest",
+    "valid": true,
+    "message": {
+      "operation": "orders.set_delivery_address",
+      "recipient": "northline",
+      "order_id": "1846",
+      "requested_fields": [
+        "postal_address"
+      ]
+    }
+  },
+  {
+    "shape": "addressRequest",
+    "valid": false,
+    "message": {
+      "operation": "orders.set_delivery_address",
+      "recipient": "northline",
+      "order_id": "1846",
+      "requested_fields": [
+        "postal_address"
+      ],
+      "street": "a private value"
+    }
+  },
+  {
+    "shape": "addressRequest",
+    "valid": false,
+    "message": {
+      "operation": "orders.set_delivery_address",
+      "recipient": "northline",
+      "order_id": "1846",
+      "requested_fields": [
+        "postal_address",
+        "email"
+      ]
+    }
+  },
+  {
+    "shape": "addressConfirmed",
+    "valid": true,
+    "message": {
+      "request_id": "req_a",
+      "state": "confirmed",
+      "result": {
+        "order_id": "1846",
+        "delivery_address_status": "accepted"
+      },
+      "receipt_id": "receipt_a"
+    }
+  },
+  {
+    "shape": "addressConfirmed",
+    "valid": false,
+    "message": {
+      "request_id": "req_a",
+      "state": "confirmed",
+      "result": {
+        "order_id": "1846",
+        "delivery_address_status": "accepted",
+        "street": "a private value"
+      },
+      "receipt_id": "receipt_a"
+    }
+  },
+  {
+    "shape": "stateOnly",
+    "valid": true,
+    "message": {
+      "request_id": "req_a",
+      "state": "outcome_unknown"
+    }
+  },
+  {
+    "shape": "stateOnly",
+    "valid": false,
+    "message": {
+      "request_id": "req_a",
+      "state": "declined",
+      "reason": "private owner note"
+    }
+  },
+  {
+    "shape": "created",
+    "valid": true,
+    "message": {
+      "request_id": "req_a",
+      "state": "awaiting_owner",
+      "expires_at": "2026-11-21T17:15:00Z",
+      "review_url": "https://server.example/review/a"
+    }
+  },
+  {
+    "shape": "error",
+    "valid": true,
+    "message": {
+      "error": "unsupported_operation"
+    }
+  },
+  {
+    "shape": "discovery",
+    "valid": true,
+    "message": {
+      "versions": [
+        "0.2"
+      ],
+      "profiles": [
+        "agent-http",
+        "delivery-address"
+      ],
+      "operations": [
+        "orders.set_delivery_address"
+      ],
+      "api_base": "https://server.example/v1"
+    }
+  },
+  {
+    "shape": "addressRequest",
+    "valid": true,
+    "message": {
+      "operation": "orders.set_delivery_address",
+      "recipient": "northline",
+      "order_id": "1846",
+      "requested_fields": [
+        "postal_address"
+      ],
+      "reference": "ref://detail/11111111111111111111111111111111"
+    }
+  },
+  {
+    "shape": "addressRequest",
+    "valid": false,
+    "message": {
+      "operation": "orders.set_delivery_address",
+      "recipient": "northline",
+      "order_id": "1846",
+      "requested_fields": [
+        "postal_address"
+      ],
+      "reference": "ref://personal/private-address"
+    }
+  },
+  {
+    "shape": "discovery",
+    "valid": true,
+    "message": {
+      "versions": [
+        "0.2"
+      ],
+      "profiles": [
+        "agent-http",
+        "mcp-http"
+      ],
+      "operations": [
+        "orders.set_delivery_address"
+      ],
+      "api_base": "https://server.example/v1",
+      "mcp_endpoint": "https://server.example/mcp"
+    }
+  },
+  {
+    "shape": "discovery",
+    "valid": false,
+    "message": {
+      "versions": [
+        "0.2"
+      ],
+      "profiles": [
+        "agent-http",
+        "mcp-http"
+      ],
+      "operations": [
+        "orders.set_delivery_address"
+      ],
+      "api_base": "https://server.example/v1"
+    }
+  },
+  {
+    "shape": "saveRequest",
+    "valid": true,
+    "message": {
+      "operation": "details.save",
+      "detail_type": "api_key"
+    }
+  },
+  {
+    "shape": "saveRequest",
+    "valid": false,
+    "message": {
+      "operation": "details.save",
+      "detail_type": "api_key",
+      "value": "example"
+    }
+  },
+  {
+    "shape": "saveRequest",
+    "valid": false,
+    "message": {
+      "operation": "details.save",
+      "detail_type": "all"
+    }
+  },
+  {
+    "shape": "saveConfirmed",
+    "valid": true,
+    "message": {
+      "request_id": "a",
+      "state": "confirmed",
+      "receipt_id": "r",
+      "result": {
+        "detail_status": "saved"
+      }
+    }
+  },
+  {
+    "shape": "saveConfirmed",
+    "valid": false,
+    "message": {
+      "request_id": "a",
+      "state": "confirmed",
+      "receipt_id": "r",
+      "result": {
+        "detail_status": "saved",
+        "label": "example"
+      }
+    }
+  },
+  {
+    "shape": "discovery",
+    "valid": true,
+    "message": {
+      "versions": [
+        "0.2"
+      ],
+      "profiles": [
+        "agent-http",
+        "save-detail"
+      ],
+      "operations": [
+        "details.save"
+      ],
+      "api_base": "https://server.example/v1",
+      "save_detail_types": [
+        "password"
+      ]
+    }
+  },
+  {
+    "shape": "discovery",
+    "valid": false,
+    "message": {
+      "versions": [
+        "0.2"
+      ],
+      "profiles": [
+        "agent-http",
+        "save-detail"
+      ],
+      "operations": [
+        "details.save"
+      ],
+      "api_base": "https://server.example/v1"
+    }
+  },
+  {
+    "shape": "discovery",
+    "valid": false,
+    "message": {
+      "versions": [
+        "0.2"
+      ],
+      "profiles": [
+        "agent-http",
+        "save-detail"
+      ],
+      "operations": [
+        "details.save"
+      ],
+      "api_base": "https://server.example/v1",
+      "save_detail_types": [
+        "personal_saved_item"
+      ]
+    }
+  },
+  {
+    "shape": "discovery",
+    "valid": true,
+    "message": {
+      "versions": [
+        "0.2"
+      ],
+      "profiles": [
+        "agent-http",
+        "private-save-link"
+      ],
+      "operations": [
+        "orders.set_delivery_address"
+      ],
+      "api_base": "https://server.example/v1",
+      "save_detail_types": [
+        "membership"
+      ]
+    }
+  },
+  {
+    "shape": "discovery",
+    "valid": false,
+    "message": {
+      "versions": [
+        "0.2"
+      ],
+      "profiles": [
+        "agent-http",
+        "private-save-link"
+      ],
+      "operations": [
+        "orders.set_delivery_address"
+      ],
+      "api_base": "https://server.example/v1"
+    }
+  },
+  {
+    "shape": "paymentSetupRequest",
+    "valid": true,
+    "message": {
+      "operation": "payments.save_method"
+    }
+  },
+  {
+    "shape": "paymentSetupRequest",
+    "valid": false,
+    "message": {
+      "operation": "payments.save_method",
+      "merchant": "https://agent-picked.invalid"
+    }
+  },
+  {
+    "shape": "paymentSetupRequest",
+    "valid": false,
+    "message": {
+      "operation": "payments.save_method",
+      "card_number": "test"
+    }
+  },
+  {
+    "shape": "discovery",
+    "valid": true,
+    "message": {
+      "versions": [
+        "0.2"
+      ],
+      "profiles": [
+        "agent-http",
+        "document-upload-form"
+      ],
+      "operations": [
+        "details.save"
+      ],
+      "api_base": "https://server.example/v1",
+      "private_form_url": "https://server.example/private-form"
+    }
+  },
+  {
+    "shape": "discovery",
+    "valid": false,
+    "message": {
+      "versions": [
+        "0.2"
+      ],
+      "profiles": [
+        "agent-http",
+        "document-upload-form"
+      ],
+      "operations": [
+        "details.save"
+      ],
+      "api_base": "https://server.example/v1"
+    }
+  },
+  {
+    "shape": "discovery",
+    "valid": true,
+    "message": {
+      "versions": [
+        "0.2"
+      ],
+      "profiles": [
+        "agent-http",
+        "membership-form"
+      ],
+      "operations": [
+        "details.save"
+      ],
+      "api_base": "https://server.example/v1",
+      "private_form_url": "https://server.example/private-form"
+    }
+  },
+  {
+    "shape": "discovery",
+    "valid": false,
+    "message": {
+      "versions": [
+        "0.2"
+      ],
+      "profiles": [
+        "agent-http",
+        "membership-form"
+      ],
+      "operations": [
+        "details.save"
+      ],
+      "api_base": "https://server.example/v1"
+    }
+  },
+  {
+    "shape": "discovery",
+    "valid": true,
+    "message": {
+      "versions": [
+        "0.2"
+      ],
+      "profiles": [
+        "agent-http",
+        "id-number-form"
+      ],
+      "operations": [
+        "details.save"
+      ],
+      "api_base": "https://server.example/v1",
+      "private_form_url": "https://server.example/private-form"
+    }
+  },
+  {
+    "shape": "discovery",
+    "valid": false,
+    "message": {
+      "versions": [
+        "0.2"
+      ],
+      "profiles": [
+        "agent-http",
+        "id-number-form"
+      ],
+      "operations": [
+        "details.save"
+      ],
+      "api_base": "https://server.example/v1"
+    }
+  },
+  {
+    "shape": "discovery",
+    "valid": true,
+    "message": {
+      "versions": [
+        "0.2"
+      ],
+      "profiles": [
+        "agent-http"
+      ],
+      "operations": [
+        "details.save"
+      ],
+      "api_base": "https://server.example/v1",
+      "server_info_url": "https://server.example/operator"
+    }
+  },
+  {
+    "shape": "discovery",
+    "valid": false,
+    "message": {
+      "versions": [
+        "0.2"
+      ],
+      "profiles": [
+        "agent-http"
+      ],
+      "operations": [
+        "details.save"
+      ],
+      "api_base": "https://server.example/v1",
+      "server_info_url": "https://server.example/operator?request=private"
+    }
+  },
+  {
+    "shape": "orderStatusRequest",
+    "message": {
+      "operation": "orders.get_status",
+      "order_id": "F-208",
+      "recipient": "shop"
+    },
+    "valid": true
+  },
+  {
+    "shape": "orderStatusRequest",
+    "message": {
+      "operation": "orders.get_status",
+      "order_id": "../account",
+      "recipient": "shop"
+    },
+    "valid": false
+  },
+  {
+    "shape": "orderStatusConfirmed",
+    "message": {
+      "request_id": "r",
+      "state": "confirmed",
+      "result": {
+        "order_id": "F-208",
+        "order_status": "shipped"
+      },
+      "receipt_id": "rc"
+    },
+    "valid": true
+  },
+  {
+    "shape": "orderStatusConfirmed",
+    "message": {
+      "request_id": "r",
+      "state": "confirmed",
+      "result": {
+        "order_id": "F-208",
+        "order_status": "shipped",
+        "notes": "private"
+      },
+      "receipt_id": "rc"
+    },
+    "valid": false
+  },
+  {
+    "shape": "setupRequest",
+    "valid": true,
+    "message": {
+      "operation": "details.request_setup"
+    }
+  },
+  {
+    "shape": "setupRequest",
+    "valid": false,
+    "message": {
+      "operation": "details.request_setup",
+      "detail_types": [
+        "password"
+      ]
+    }
+  },
+  {
+    "shape": "setupConfirmed",
+    "valid": true,
+    "message": {
+      "request_id": "r",
+      "state": "confirmed",
+      "receipt_id": "rc",
+      "result": {
+        "owner_status": "ready"
+      }
+    }
+  },
+  {
+    "shape": "setupConfirmed",
+    "valid": false,
+    "message": {
+      "request_id": "r",
+      "state": "confirmed",
+      "receipt_id": "rc",
+      "result": {
+        "owner_status": "ready",
+        "count": 0
+      }
+    }
+  },
+  {
+    "shape": "publicDirectory",
+    "valid": true,
+    "message": {
+      "version": "0.2",
+      "operations": [
+        "orders.get_status"
+      ],
+      "integrations": [
+        {
+          "kind": "merchant",
+          "id": "shop",
+          "name": "Example shop",
+          "operations": [
+            "orders.get_status"
+          ],
+          "regions": [
+            "GB"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "shape": "publicDirectory",
+    "valid": true,
+    "message": {
+      "version": "0.2",
+      "operations": [],
+      "integrations": []
+    }
+  },
+  {
+    "shape": "publicDirectory",
+    "valid": false,
+    "message": {
+      "version": "0.2",
+      "operations": [
+        "orders.get_status"
+      ],
+      "integrations": [
+        {
+          "kind": "merchant",
+          "id": "shop",
+          "name": "Example shop",
+          "operations": [
+            "orders.get_status"
+          ],
+          "regions": [
+            "GB"
+          ],
+          "owner_id": "private"
+        }
+      ]
+    }
+  },
+  {
+    "shape": "publicDirectory",
+    "valid": false,
+    "message": {
+      "version": "0.2",
+      "operations": [
+        "orders.get_status"
+      ],
+      "integrations": [
+        {
+          "kind": "merchant",
+          "id": "shop",
+          "name": "Example shop",
+          "operations": [
+            "orders.get_status"
+          ],
+          "regions": [
+            "gb"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "shape": "discovery",
+    "valid": true,
+    "message": {
+      "versions": [
+        "0.2"
+      ],
+      "profiles": [
+        "agent-http"
+      ],
+      "operations": [
+        "orders.get_status"
+      ],
+      "api_base": "https://server.example/v1",
+      "directory_url": "https://server.example/list"
+    }
+  }
+]

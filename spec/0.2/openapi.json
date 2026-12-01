@@ -1,0 +1,2166 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "aFile agent HTTP binding",
+    "version": "0.2.0-draft",
+    "description": "Interoperable discovery, requests and receipts. Read PROTOCOL.md for owner consent, custody and dispatch requirements."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/.well-known/afile": {
+      "get": {
+        "operationId": "discoverServer",
+        "summary": "Discover an owner's chosen server",
+        "responses": {
+          "200": {
+            "description": "Public capabilities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./messages.schema.json#/definitions/discovery"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/oauth-authorization-server": {
+      "get": {
+        "operationId": "discoverAuthorization",
+        "summary": "Discover the server's OAuth endpoints",
+        "responses": {
+          "200": {
+            "description": "Authorization server metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationMetadata"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/requests": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "post": {
+        "operationId": "createRequest",
+        "security": [
+          {
+            "connection": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Version"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "./messages.schema.json#/definitions/addressRequest"
+                  },
+                  {
+                    "$ref": "./messages.schema.json#/definitions/saveRequest"
+                  },
+                  {
+                    "$ref": "./messages.schema.json#/definitions/paymentSetupRequest"
+                  },
+                  {
+                    "$ref": "./messages.schema.json#/definitions/orderStatusRequest"
+                  },
+                  {
+                    "$ref": "./messages.schema.json#/definitions/setupRequest"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Existing request for the same intent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestStatus"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "New request awaiting owner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./messages.schema.json#/definitions/created"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/requests/{request_id}": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "$ref": "#/components/parameters/Version"
+        }
+      ],
+      "get": {
+        "operationId": "getRequest",
+        "security": [
+          {
+            "connection": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/requests/{request_id}/cancel": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "request_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "$ref": "#/components/parameters/Version"
+        }
+      ],
+      "post": {
+        "operationId": "cancelRequest",
+        "security": [
+          {
+            "connection": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "State after cancel attempt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/connections/{connection_id}/disconnect": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "connection_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "$ref": "#/components/parameters/Version"
+        }
+      ],
+      "post": {
+        "operationId": "disconnect",
+        "security": [
+          {
+            "connection": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Connection revoked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "state"
+                  ],
+                  "properties": {
+                    "state": {
+                      "const": "disconnected"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/.well-known/oauth-protected-resource/mcp": {
+      "get": {
+        "operationId": "discoverRemoteMcpResource",
+        "summary": "Discover the authorization server for the optional remote MCP endpoint in the reference server",
+        "responses": {
+          "200": {
+            "description": "OAuth protected resource metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "resource",
+                    "authorization_servers"
+                  ],
+                  "properties": {
+                    "resource": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "authorization_servers": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uri"
+                      }
+                    },
+                    "scopes_supported": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "bearer_methods_supported": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/save/{detailType}": {
+      "get": {
+        "operationId": "openPrivateSaveLink",
+        "summary": "Open a private entry screen for an owner without connecting an agent",
+        "description": "Available when discovery advertises private-save-link. The URL carries only an advertised detail type. Opening it creates no request or grant and exposes no status to the agent.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "detailType",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "$ref": "./messages.schema.json#/definitions/saveRequest/properties/detail_type"
+                },
+                {
+                  "const": "payment_method"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private entry handoff",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The link included unsupported parameters"
+          },
+          "404": {
+            "description": "Unknown detail type or unsupported profile"
+          }
+        }
+      }
+    },
+    "/directory.json": {
+      "get": {
+        "operationId": "getPublicDirectory",
+        "summary": "Read the public directory at the directory_url advertised by this server",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Configured actions and integrations selected for publication by the operator",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./messages.schema.json#/definitions/publicDirectory"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agents": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "post": {
+        "operationId": "registerStorageAgent",
+        "summary": "Register an agent for storage, with no account",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "receive_key": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]*$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registered. Keep the token private.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageAgent"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/me": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/OptionalVersion"
+        }
+      ],
+      "get": {
+        "operationId": "getStorageAgent",
+        "security": [
+          {
+            "storage": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "This agent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageMe"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/me/receive-key": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/OptionalVersion"
+        }
+      ],
+      "put": {
+        "operationId": "setReceiveKey",
+        "security": [
+          {
+            "storage": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "receive_key"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "receive_key": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]*$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "This agent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageMe"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/items": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/OptionalVersion"
+        }
+      ],
+      "post": {
+        "operationId": "createItem",
+        "security": [
+          {
+            "storage": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SealedItem"
+                  },
+                  {
+                    "required": [
+                      "content"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Replayed with the same Idempotency-Key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageItem"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Stored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "get": {
+        "operationId": "listItems",
+        "security": [
+          {
+            "storage": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Newest change first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageItemPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/items/{item_id}": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "item_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "$ref": "#/components/parameters/OptionalVersion"
+        }
+      ],
+      "get": {
+        "operationId": "getItem",
+        "security": [
+          {
+            "storage": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The item, with an ETag header",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateItem",
+        "security": [
+          {
+            "storage": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SealedItem"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The next version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "412": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "428": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteItem",
+        "security": [
+          {
+            "storage": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IfMatch"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted, with its versions and share links",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "deleted",
+                    "links_closed"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "deleted": {
+                      "const": true
+                    },
+                    "links_closed": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "412": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "428": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/items/{item_id}/versions": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "item_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "$ref": "#/components/parameters/OptionalVersion"
+        }
+      ],
+      "get": {
+        "operationId": "listItemVersions",
+        "security": [
+          {
+            "storage": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current version first, then those kept for 30 days",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "version",
+                          "size",
+                          "wrap",
+                          "wrapped_key",
+                          "meta",
+                          "updated_at"
+                        ],
+                        "properties": {
+                          "version": {
+                            "type": "integer"
+                          },
+                          "size": {
+                            "type": "integer"
+                          },
+                          "wrap": {
+                            "enum": [
+                              "agent",
+                              "receive"
+                            ]
+                          },
+                          "wrapped_key": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]*$"
+                          },
+                          "meta": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]*$"
+                          },
+                          "updated_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/items/{item_id}/content": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "item_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "$ref": "#/components/parameters/OptionalVersion"
+        },
+        {
+          "name": "version",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "get": {
+        "operationId": "getItemContent",
+        "security": [
+          {
+            "storage": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The sealed bytes",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "contentMediaType": "application/octet-stream"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/items/{item_id}/links": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "item_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "$ref": "#/components/parameters/OptionalVersion"
+        }
+      ],
+      "post": {
+        "operationId": "shareItem",
+        "security": [
+          {
+            "storage": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "meta",
+                  "content",
+                  "expires_at"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "meta": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]*$"
+                  },
+                  "content": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]*$"
+                  },
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "max_uses": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Replayed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageLink"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Open share link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageLink"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/receive-links": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/OptionalVersion"
+        }
+      ],
+      "post": {
+        "operationId": "createReceiveLink",
+        "security": [
+          {
+            "storage": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "expires_at"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "max_files": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20,
+                    "default": 5
+                  },
+                  "max_size": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Replayed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageLink"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Open receive link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageLink"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/links": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/OptionalVersion"
+        }
+      ],
+      "get": {
+        "operationId": "listLinks",
+        "security": [
+          {
+            "storage": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "enum": [
+                "open",
+                "all"
+              ],
+              "default": "open"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageLinkPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/links/{link_id}": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "link_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "$ref": "#/components/parameters/OptionalVersion"
+        }
+      ],
+      "delete": {
+        "operationId": "closeLink",
+        "security": [
+          {
+            "storage": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Closed, and its copy erased",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "state"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "enum": [
+                        "closed",
+                        "expired",
+                        "used"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/public/links/{link_id}": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "link_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "readPublicLink",
+        "summary": "What a share or receive link holds. No token.",
+        "responses": {
+          "200": {
+            "description": "Open link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicLink"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/public/links/{link_id}/content": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "link_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "downloadPublicLink",
+        "summary": "A share copy. Counts one use.",
+        "responses": {
+          "200": {
+            "description": "The sealed share copy",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "contentMediaType": "application/octet-stream"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/public/links/{link_id}/files": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "parameters": [
+        {
+          "name": "link_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "operationId": "sendToReceiveLink",
+        "summary": "A file sealed to the receive key. No token.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "wrap",
+                  "wrapped_key",
+                  "meta",
+                  "content"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "wrap": {
+                    "const": "receive"
+                  },
+                  "wrapped_key": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]*$"
+                  },
+                  "meta": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]*$"
+                  },
+                  "content": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]*$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Stored for the agent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "received",
+                    "files_left"
+                  ],
+                  "properties": {
+                    "received": {
+                      "const": true
+                    },
+                    "files_left": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/s/{link_id}": {
+      "parameters": [
+        {
+          "name": "link_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "sharePage",
+        "summary": "Page that decrypts a share in the browser with the key after #",
+        "responses": {
+          "200": {
+            "description": "HTML",
+            "content": {
+              "text/html": {}
+            }
+          }
+        }
+      }
+    },
+    "/r/{link_id}": {
+      "parameters": [
+        {
+          "name": "link_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "receivePage",
+        "summary": "Page that encrypts files to the receive key in the browser",
+        "responses": {
+          "200": {
+            "description": "HTML",
+            "content": {
+              "text/html": {}
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "connection": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Use authorization code with S256 PKCE at this origin's discovered authorization server."
+      },
+      "storage": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "An agent storage token (avt_…) returned by POST /agents. Separate from owner-approved connection tokens."
+      }
+    },
+    "parameters": {
+      "Version": {
+        "name": "AFile-Version",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "const": "0.2",
+          "type": "string"
+        }
+      },
+      "OptionalVersion": {
+        "name": "AFile-Version",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "const": "0.2",
+          "type": "string"
+        }
+      },
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,200}$"
+        }
+      },
+      "IfMatch": {
+        "name": "If-Match",
+        "in": "header",
+        "required": true,
+        "description": "The item etag, quotes included.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "schemas": {
+      "RequestStatus": {
+        "oneOf": [
+          {
+            "$ref": "./messages.schema.json#/definitions/created"
+          },
+          {
+            "$ref": "./messages.schema.json#/definitions/stateOnly"
+          },
+          {
+            "$ref": "./messages.schema.json#/definitions/addressConfirmed"
+          },
+          {
+            "$ref": "./messages.schema.json#/definitions/saveConfirmed"
+          },
+          {
+            "$ref": "./messages.schema.json#/definitions/orderStatusConfirmed"
+          },
+          {
+            "$ref": "./messages.schema.json#/definitions/setupConfirmed"
+          }
+        ]
+      },
+      "AuthorizationMetadata": {
+        "type": "object",
+        "required": [
+          "issuer",
+          "authorization_endpoint",
+          "token_endpoint",
+          "code_challenge_methods_supported"
+        ],
+        "properties": {
+          "issuer": {
+            "type": "string",
+            "format": "uri"
+          },
+          "authorization_endpoint": {
+            "type": "string",
+            "format": "uri"
+          },
+          "token_endpoint": {
+            "type": "string",
+            "format": "uri"
+          },
+          "code_challenge_methods_supported": {
+            "type": "array",
+            "contains": {
+              "const": "S256"
+            }
+          },
+          "registration_endpoint": {
+            "type": "string",
+            "format": "uri",
+            "description": "Optional OAuth dynamic public-client registration endpoint."
+          }
+        },
+        "additionalProperties": true
+      },
+      "StorageAgent": {
+        "type": "object",
+        "required": [
+          "agent",
+          "token"
+        ],
+        "properties": {
+          "agent": {
+            "type": "object",
+            "required": [
+              "agent_id",
+              "created_at",
+              "quota_bytes",
+              "max_item_bytes"
+            ],
+            "properties": {
+              "agent_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "quota_bytes": {
+                "type": "integer"
+              },
+              "max_item_bytes": {
+                "type": "integer"
+              }
+            }
+          },
+          "token": {
+            "type": "string",
+            "pattern": "^avt_"
+          }
+        }
+      },
+      "StorageMe": {
+        "type": "object",
+        "required": [
+          "agent_id",
+          "created_at",
+          "quota_bytes",
+          "used_bytes",
+          "max_item_bytes",
+          "items",
+          "links_open",
+          "receive_key",
+          "linked"
+        ],
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "quota_bytes": {
+            "type": "integer"
+          },
+          "used_bytes": {
+            "type": "integer"
+          },
+          "max_item_bytes": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "integer"
+          },
+          "links_open": {
+            "type": "integer"
+          },
+          "receive_key": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]*$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "linked": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "server",
+                  "connection_id",
+                  "person_key"
+                ],
+                "properties": {
+                  "server": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "connection_id": {
+                    "type": "string"
+                  },
+                  "person_key": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]*$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "escrow": {
+                    "type": "boolean"
+                  },
+                  "linked_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "SealedItem": {
+        "type": "object",
+        "required": [
+          "wrapped_key",
+          "meta"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "wrap": {
+            "enum": [
+              "agent",
+              "receive"
+            ]
+          },
+          "wrapped_key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]*$"
+          },
+          "meta": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]*$"
+          },
+          "content": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]*$"
+          },
+          "expires_at": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "StorageItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "etag",
+          "wrap",
+          "wrapped_key",
+          "meta",
+          "size",
+          "received",
+          "created_at",
+          "updated_at",
+          "expires_at",
+          "links_open"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "etag": {
+            "type": "string"
+          },
+          "wrap": {
+            "enum": [
+              "agent",
+              "receive"
+            ]
+          },
+          "wrapped_key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]*$"
+          },
+          "meta": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]*$"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "received": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "links_open": {
+            "type": "integer"
+          }
+        }
+      },
+      "StorageItemPage": {
+        "type": "object",
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StorageItem"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "StorageLink": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "item",
+          "url",
+          "state",
+          "created_at",
+          "expires_at",
+          "max_uses",
+          "uses"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "enum": [
+              "share",
+              "receive"
+            ]
+          },
+          "item": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Add #<share key> or #<receive key fingerprint> before handing it out."
+          },
+          "state": {
+            "enum": [
+              "open",
+              "closed",
+              "expired",
+              "used"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "max_uses": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "uses": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "max_files": {
+            "type": "integer"
+          },
+          "max_size": {
+            "type": "integer"
+          }
+        }
+      },
+      "StorageLinkPage": {
+        "type": "object",
+        "required": [
+          "data",
+          "next_cursor"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StorageLink"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "PublicLink": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "kind",
+              "meta",
+              "size",
+              "expires_at",
+              "uses_left"
+            ],
+            "properties": {
+              "kind": {
+                "const": "share"
+              },
+              "meta": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]*$"
+              },
+              "size": {
+                "type": "integer"
+              },
+              "expires_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "uses_left": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "kind",
+              "receive_key",
+              "max_size",
+              "files_left",
+              "expires_at"
+            ],
+            "properties": {
+              "kind": {
+                "const": "receive"
+              },
+              "receive_key": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]*$"
+              },
+              "max_size": {
+                "type": "integer"
+              },
+              "files_left": {
+                "type": "integer"
+              },
+              "expires_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "Stable error code",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "./messages.schema.json#/definitions/error"
+            }
+          }
+        }
+      }
+    }
+  }
+}

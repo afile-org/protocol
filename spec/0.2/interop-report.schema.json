@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aFile server request check, report version 1",
+  "description": "Observations from a successful request check. This report contains only public server information, outcomes and the optional implementation label.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "report_format", "checked_at", "server", "version", "profiles", "pairing_client",
+    "observed_outcome", "replay", "changed_replay", "cancel", "isolation", "owner_delivery",
+    "private_save", "version_negotiation", "input_validation", "authorization_discovery",
+    "device_custody", "recipient_acceptance"
+  ],
+  "properties": {
+    "report_format": { "const": "afile-interop/1" },
+    "checked_at": { "type": "string", "format": "date-time" },
+    "server": {
+      "type": "string", "format": "uri",
+      "pattern": "^https://(?:[a-z0-9_.-]+|\\[[a-f0-9:.]+\\])(?::[0-9]+)?$"
+    },
+    "implementation": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^\\S(?:.*\\S)?$" },
+    "version": { "const": "0.2" },
+    "profiles": {
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": [{ "const": "agent-http" }, { "enum": ["delivery-address", "save-detail", "payment-method-setup", "order-status", "setup-invitation"] }],
+      "additionalItems": false
+    },
+    "pairing_client": { "enum": ["aFile Python SDK", "externally supplied grant"] },
+    "observed_outcome": { "enum": ["canceled", "confirmed", "declined", "expired"] },
+    "replay": { "const": "passed" },
+    "changed_replay": { "$ref": "#/definitions/observation" },
+    "cancel": { "const": "passed" },
+    "isolation": { "$ref": "#/definitions/observation" },
+    "setup_reply": { "$ref": "#/definitions/observation" },
+    "order_status_share": { "$ref": "#/definitions/observation" },
+    "owner_delivery": { "$ref": "#/definitions/observation" },
+    "private_save": { "$ref": "#/definitions/observation" },
+    "version_negotiation": { "const": "passed" },
+    "input_validation": { "const": "passed" },
+    "authorization_discovery": { "const": "passed" },
+    "device_custody": { "const": "unverified" },
+    "recipient_acceptance": { "const": "unverified" },
+    "owner_pairing": { "const": "passed" },
+    "pkce": { "const": "S256" },
+    "test_connections": { "enum": [1, 2] },
+    "disconnect": { "const": "passed" },
+    "revoked_token": { "const": "rejected" }
+  },
+  "if": { "properties": { "pairing_client": { "const": "aFile Python SDK" } } },
+  "then": { "required": ["owner_pairing", "pkce", "test_connections", "disconnect", "revoked_token"] },
+  "else": { "properties": {
+    "owner_pairing": false, "pkce": false, "test_connections": false, "disconnect": false, "revoked_token": false
+  } },
+  "definitions": { "observation": { "enum": ["passed", "unverified"] } }
+}

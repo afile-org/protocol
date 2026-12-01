@@ -1,0 +1,11 @@
+{
+  "name": "afile-protocol",
+  "version": "0.2.0",
+  "private": true,
+  "description": "The aFile protocol: private storage for AI agents, and owner-approved asks to a person's own aFile server.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "check": "node check.mjs"
+  }
+}

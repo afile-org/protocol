@@ -22,12 +22,12 @@ Providers can advertise `id-number-form` so a chat agent can offer private passp
 
 The draft covers HTTPS discovery, owner-approved connections, request creation, replay, polling, cancellation and typed receipts. Providers advertise each supported operation. Current operations cover saving a detail, sending a postal address to an existing order and saving a merchant payment method. Private links and owner-operated website forms have separate discovery profiles.
 
-This implementer kit adds an owner-paired request check and version 1 of its JSON report. Both use the existing 0.1 wire contract. With two separately approved connections, the runner checks that only the initiating connection can read or cancel its request. With an owner-confirmed operation, it checks the receipt fields. Custody of decryption keys and acceptance at the recipient require separate evidence. [Report schema](interop-report.schema.json) · [Run the checks](../../RUNNING.md#check-another-implementation)
+This implementer kit adds an owner-paired request check and version 1 of its JSON report. Both use the existing 0.1 wire contract. With two separately approved connections, the runner checks that only the initiating connection can read or cancel its request. With an owner-confirmed operation, it checks the receipt fields. Custody of decryption keys and acceptance at the recipient require separate evidence. [Report schema](interop-report.schema.json) · [Run the checks](../../checks/interop.py)
 
 The optional MCP tool `owner_setup_link` returns the public setup URL from discovery. HTTPS-only hosts can use the same URL. Opening it gives the owner a private setup surface with no callback or agent-visible completion event.
 
 The optional order-status profile adds a read-only request, a two-field receipt and explicit owner review. Implementations can keep their existing operations and records. [Order status](order-status.md)
 
-The revision remains a working draft. Independent implementations can publish the checks they ran and propose corrections through the project’s change process. [Governance](../../GOVERNANCE.md)
+The revision remains a working draft. Independent implementations can publish the checks they ran and propose corrections through the project’s change process. [Propose a change](https://github.com/afile-org/protocol/issues)
 
 The reference owner-device binding adds an optional invitation comparison code. The provider can present the same owner link as a QR code. Existing agent and owner clients keep their current pairing flow. [Owner journeys](owner-device.md#owner-journeys)
