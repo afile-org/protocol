@@ -522,6 +522,55 @@
             "$ref": "#/components/responses/Problem"
           }
         }
+      },
+      "delete": {
+        "operationId": "deleteStorageAgent",
+        "security": [
+          {
+            "storage": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The agent and everything it kept are deleted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "agent_id",
+                    "deleted",
+                    "items_deleted",
+                    "links_closed"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "agent_id": {
+                      "type": "string"
+                    },
+                    "deleted": {
+                      "const": true
+                    },
+                    "items_deleted": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "links_closed": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
       }
     },
     "/me/receive-key": {
@@ -576,6 +625,60 @@
           },
           "400": {
             "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/me/token": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/OptionalVersion"
+        }
+      ],
+      "post": {
+        "operationId": "rotateStorageToken",
+        "description": "A new token. The old one works until the new one is first used.",
+        "security": [
+          {
+            "storage": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The new token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "agent_id",
+                    "token"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "agent_id": {
+                      "type": "string"
+                    },
+                    "token": {
+                      "type": "string",
+                      "pattern": "^avt_[A-Za-z0-9_-]{20,200}$"
+                    }
+                  }
+                }
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/Problem"

@@ -12,11 +12,11 @@ The signed owner binding supports cursor-based reads of one connection’s refer
 
 ## 2026-11-24 · Public integration directory
 
-Optional `directory_url` lets an agent fetch the provider’s configured actions and explicitly listed integrations before pairing. The kit includes the schema, fixtures and an anonymous interoperability check. [Discovery and directory contract](../../PROTOCOL.md#choosing-and-discovering-a-vault)
+Optional `directory_url` lets an agent fetch the provider’s configured actions and explicitly listed integrations before pairing. The kit includes the schema, fixtures and an anonymous interoperability check. [Discovery and directory contract](../../PROTOCOL.md#choosing-and-discovering-a-server)
 
 ## 2026-11-23 · Owner-approved ID forms
 
-Providers can advertise `id-number-form` so a chat agent can offer private passport or ID entry through the public form link. The owner chooses and approves one direct submission on their device. Existing agent messages and receipts are unchanged. [Discovery and consent](../../PROTOCOL.md#choosing-and-discovering-a-vault)
+Providers can advertise `id-number-form` so a chat agent can offer private passport or ID entry through the public form link. The owner chooses and approves one direct submission on their device. Existing agent messages and receipts are unchanged. [Discovery and consent](../../PROTOCOL.md#choosing-and-discovering-a-server)
 
 ## 2026-11-22 · Working draft 0.1
 

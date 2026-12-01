@@ -21,7 +21,7 @@ This part needs the person's own aFile server, one they run themselves; api.afil
 - The compatibility runner: `python3 checks/interop.py SERVER_ORIGIN --directory` (see `--help` for the other checks)
 - The 0.1 draft, frozen, in [spec/0.1](spec/0.1/CHANGELOG.md), for agents that still send 0.1
 
-`npm run check` checks that the JSON parses, every `$ref` and relative link resolves, and the published recovery vector matches. The specification, schemas, checks and `src/agent-crypto.js` are copied from aFile's server by its `scripts/split.mjs`, and its tests fail if they drift.
+`npm run check` checks that the JSON parses, every `$ref` and relative link resolves, and the published recovery vector matches. The specification, schemas, checks and `src/agent-crypto.js` are kept in step with aFile's own server, whose tests fail if they drift, so send changes as issues.
 
 ## License
 

@@ -28,6 +28,10 @@ A server that offers these profiles lists them in `profiles` and adds:
 | `POST /v1/agents` (no token, 20 per minute per address) | optional `{"receive_key": b64url}` (32-byte X25519 public key) | 201 `{"agent": {"agent_id", "created_at", "quota_bytes", "max_item_bytes"}, "token"}` |
 | `GET /v1/me` | | `{"agent_id", "created_at", "quota_bytes", "used_bytes", "max_item_bytes", "items", "links_open", "receive_key", "linked"}` |
 | `PUT /v1/me/receive-key` | `{"receive_key"}` | the `me` view |
+| `POST /v1/me/token` | | `{"agent_id", "token"}`: a new token |
+| `DELETE /v1/me` | | `{"agent_id", "deleted": true, "items_deleted", "links_closed"}` |
+
+`POST /v1/me/token` rotates the agent's token, for example after it leaked. The old token keeps working until the new one is first used, and that first use retires it, so an agent that lost the reply can ask again with the old token; each call replaces the token still waiting. `DELETE /v1/me` deletes the agent with its items, kept versions, links and stored writes at once; its token stops working.
 
 `used_bytes` counts stored item contents (all kept versions) and share copies. `linked` is `null` until the person links the agent (see [Linking a person](#linking-a-person)). Once linked it is `{"server", "connection_id", "person_key", "escrow": boolean, "linked_at"}`.
 

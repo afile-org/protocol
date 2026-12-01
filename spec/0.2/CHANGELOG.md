@@ -1,5 +1,9 @@
 # aFile Protocol changelog
 
+## 2026-12-01 · Rotating a token, deleting an agent
+
+Agent storage adds two calls. `POST /v1/me/token` gives the agent a new token; the old one keeps working until the new one is first used, so a lost reply never locks an agent out. `DELETE /v1/me` deletes the agent with everything it keeps. Both are additive: clients that don't use them are unaffected. [Agents](agent-storage.md#agents)
+
 ## 2026-12-01 · Working draft 0.2: "server", not "vault"
 
 "Vault" was the last trace of aFile's old name, aVault. The thing a person runs, or chooses, to keep their details and approve their agents' asks is now called their **aFile server**, or just the **server**, everywhere: in this specification, the schemas, the SDKs, the CLI and the docs. I chose "server" over another noun because it says what it is: an HTTPS origin the agent talks to, which the person can run themselves. Where earlier drafts said "vault" or "provider" for that same thing, they now say "server". This draft breaks 0.1 on the wire:
