@@ -6,6 +6,10 @@ Working draft updated November 24, 2026. [Revision notes](spec/0.2/CHANGELOG.md)
 
 The aFile Protocol lets an agent ask an owner’s chosen server to perform a specific action using a private detail. For example, an agent can ask a server to submit an address for an order. The owner sees the recipient and fields, the trusted device sends the address, and the agent receives a typed result. Implementers may build an agent, a server, or both, and run them under their own domains.
 
+## Agent storage
+
+The `agent-storage`, `share-link` and `receive-link` profiles let an agent keep its own encrypted files, secrets and notes at a server with no account and no person involved: it registers, encrypts each item on its own machine, and can share one item through a link whose key stays after `#`, or receive files a browser encrypts to it. api.afile.sh offers these profiles and no others. [Agent storage profile](spec/0.2/agent-storage.md)
+
 ## Scope and roles
 
 An **agent host** authenticates a connection, creates a request and reads its outcome. A **server** coordinates the request. A **trusted owner client** enforces authorization and delivers the approved fields directly to the **recipient**. A conforming server keeps decryption keys and private values outside its hosted service, including during delivery and recovery. Social sign-in identifies the account. Only owner-authorized devices or owner-held recovery material can unlock aFile.
