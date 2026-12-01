@@ -1,5 +1,9 @@
 # aFile Protocol changelog
 
+## 2026-12-01 · Linking a person with a code
+
+A hosted server, where people have accounts on a website and agents have none, can now link an agent to its person. It lists the profile `person-link` and gives `link_url` in discovery. The agent asks for a code with `POST /v1/me/link-code`, shows its person the page and the code, and polls `GET /v1/me/link-code` until they approve or decline it, signed in on the website. Linked that way, `GET /v1/me` shows `linked` with `connection_id: null`. `PUT /v1/me/escrow` and `DELETE /v1/me/link` work as they do at a person's own server, with two new error codes, `not_linked` and `recovery_off` (both 409). While the person has a recovery key and no escrow from the agent, the server adds `afile-escrow: wanted` to its answers, so the agent can send one without asking on every run. All of this is additive: a client that doesn't link people is unaffected. [Linking a person](agent-storage.md#linking-a-person)
+
 ## 2026-12-01 · Rotating a token, deleting an agent
 
 Agent storage adds two calls. `POST /v1/me/token` gives the agent a new token; the old one keeps working until the new one is first used, so a lost reply never locks an agent out. `DELETE /v1/me` deletes the agent with everything it keeps. Both are additive: clients that don't use them are unaffected. [Agents](agent-storage.md#agents)

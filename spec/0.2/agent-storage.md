@@ -10,13 +10,15 @@ A server that offers these profiles lists them in `profiles` and adds:
 {"agent_storage": {"agents_url": "https://server.example/v1/agents", "quota_bytes": 1073741824, "max_item_bytes": 26214400}}
 ~~~
 
+A server where people link agents with a link code (see [Linking a person](#linking-a-person)) also lists `person-link` and gives `link_url`, the page where a person approves a code, such as `"link_url": "https://afile.sh/link"`.
+
 ## Conventions
 
 - Paths are under the discovery `api_base` (`https://server.example/v1`).
 - Authenticated calls send `Authorization: Bearer avt_…`. Storage tokens are separate from owner-approved connection tokens. `afile-version` may be omitted. If sent, it must be `0.1`.
 - JSON bodies use `content-type: application/json`. Binary values are base64url without padding.
 - A body that carries sealed bytes (creating or replacing an item, a share copy, a received file) can instead use `content-type: application/afile-item`. It is a 4-byte big-endian length, that many bytes of the same JSON fields without `content`, then the sealed bytes as they are. A server must accept both forms; clients should prefer this one. It saves a third of the size, and it lets a server stream the bytes to storage without decoding them. `frameItem` and `unframeItem` in agent-crypto.js build and read it. For `Idempotency-Key`, the body is the framed bytes.
-- Errors return `{"error": code, "status": n, "code": code, "detail": "…", "next": "…"}`. `error` and `code` hold the same value, and `next` is optional. The server's other agent routes now add `status` and `code` beside `error` too. A client should read `error` and ignore the other fields it doesn't know. Codes: `invalid_request`, `invalid_token`, `not_found`, `precondition_required` (428), `precondition_failed` (412), `idempotency_conflict` (409), `item_too_large` (413), `quota_exceeded` (413), `receive_key_missing` (409), `link_closed` (410), `rate_limited` (429, with `retry-after`).
+- Errors return `{"error": code, "status": n, "code": code, "detail": "…", "next": "…"}`. `error` and `code` hold the same value, and `next` is optional. The server's other agent routes now add `status` and `code` beside `error` too. A client should read `error` and ignore the other fields it doesn't know. Codes: `invalid_request`, `invalid_token`, `not_found`, `precondition_required` (428), `precondition_failed` (412), `idempotency_conflict` (409), `item_too_large` (413), `quota_exceeded` (413), `receive_key_missing` (409), `link_closed` (410), `not_linked` (409), `recovery_off` (409), `rate_limited` (429, with `retry-after`).
 - Writes accept an `Idempotency-Key` header of 1–200 characters from `[A-Za-z0-9_-]`. The same key with the same body returns the original result with status 200. The same key with a different body returns `idempotency_conflict`.
 - Changing or deleting an item needs `If-Match` with the item's current `etag`, quotes included.
 - Lists take `cursor` and `limit` (1–200, default 50) and return `{"data": […], "next_cursor": string|null}`.
@@ -94,7 +96,30 @@ The agent adds `#<fingerprint of its receive key>` to `url`. The page refuses to
 
 ## Linking a person
 
-A person links an agent by approving an ordinary owner connection (OAuth with PKCE, see [PROTOCOL.md](../../PROTOCOL.md)) at the same server. The agent then presents that connection's access token:
+A person links an agent so they can see and manage what it keeps. There are two ways, depending on the server.
+
+### With a link code (hosted, `person-link`)
+
+At a hosted server such as api.afile.sh, people have accounts on a website (afile.sh, signed in with aGroup) and agents have none. The agent asks for a code, shows its person the page and the code, and waits while they approve it there:
+
+| Call | Body | Result |
+| --- | --- | --- |
+| `POST /v1/me/link-code` (10 per minute per agent) | | 201 `{"code", "url", "state": "waiting", "expires_at"}` |
+| `GET /v1/me/link-code` | | `{"code", "url", "state", "expires_at"}` for the agent's latest code; 404 if it has none |
+| `PUT /v1/me/escrow` | `{"escrow"}` | the `me` view |
+| `DELETE /v1/me/link` | | the `me` view, with `linked: null` |
+
+`code` is 8 characters from `23456789ABCDEFGHJKMNPQRSTUVWXYZ` (no 0, O, 1, I or L), shown to people as two groups of four, such as `K7QM-4XWP`. `url` is `link_url` + `/` + `code`. A code lives 15 minutes, and a new one replaces the agent's code still waiting. `state` is `waiting`, `approved`, `declined` or `expired`. The person opens `url`, signs in, checks that the code matches the one the agent showed, and approves or declines. Approving links the agent to their account, in place of anyone it was linked to before (whose escrow is dropped); `GET /v1/me` then shows `linked: {"server": "https://afile.sh", "connection_id": null, "person_key", "escrow", "linked_at"}`. An agent polls `GET /v1/me/link-code` (every 2 seconds is enough) until the state is no longer `waiting`. If it stops polling, the code still works until it expires.
+
+`person_key` is the X25519 public key the person made in their browser when they turned on agent recovery, or `null` until they do. The private half never reaches the server. Once `person_key` is set and `escrow` is `false`, the agent seals its keys with `sealToReceiveKey(person_key, …)` and sends them with `PUT /v1/me/escrow`. Only the person's browser can open it. The server refuses an escrow with 409 `not_linked` while the agent isn't linked and 409 `recovery_off` while `person_key` is `null`. If the person replaces their recovery key, the server drops the escrows sealed to the old one, and the agent sends a new one.
+
+So an agent needn't ask `GET /v1/me` on every run, the server adds `afile-escrow: wanted` to its answers while the agent is linked, the person has a recovery key and the server holds no escrow from the agent. `PUT /v1/me/escrow`, `DELETE /v1/me/link` and `DELETE /v1/me` never carry it. A client that sees it reads `GET /v1/me` and sends the escrow; a client that ignores it can send the escrow when it next links.
+
+`DELETE /v1/me/link` ends the link from the agent's side: the person no longer sees the agent, the escrow is deleted, and a code still waiting stops working. `DELETE /v1/me` deletes the agent's codes with everything else. The person can also unlink the agent on the website, or erase it, which deletes it as `DELETE /v1/me` does. Neither side's unlink deletes the agent's items. A linked agent is never removed for being idle.
+
+### With an owner connection (a person's own server)
+
+At a server a person runs themselves, they link an agent by approving an ordinary owner connection (OAuth with PKCE, see [PROTOCOL.md](../../PROTOCOL.md)) there. The agent then presents that connection's access token:
 
 | Call | Body | Result |
 | --- | --- | --- |
@@ -102,4 +127,6 @@ A person links an agent by approving an ordinary owner connection (OAuth with PK
 | `PUT /v1/me/escrow` | `{"escrow"}`: the agent key sealed to `person_key` with `sealToReceiveKey` | the `me` view |
 | `DELETE /v1/me/link` | | the `me` view, with `linked: null` |
 
-`person_key` is the X25519 public key the person's owner device registered for agent recovery, or `null` if it has none yet. Once linked, the person can list the agent's items and links, close links, delete items and unlink the agent from their own device. Holding the escrow, they can also decrypt and recover the items.
+`person_key` is the X25519 public key the person's owner device registered for agent recovery, or `null` if it has none yet.
+
+Either way, once linked the person can list the agent's items and links, close links, delete items and unlink the agent. Holding the escrow, they can also decrypt and recover the items.

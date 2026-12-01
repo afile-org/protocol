@@ -513,6 +513,14 @@
                   "$ref": "#/components/schemas/StorageMe"
                 }
               }
+            },
+            "headers": {
+              "afile-escrow": {
+                "description": "`wanted` while the agent is linked, its person has a recovery key and the server holds no escrow from it. Send one with PUT /v1/me/escrow.",
+                "schema": {
+                  "const": "wanted"
+                }
+              }
             }
           },
           "401": {
@@ -681,6 +689,234 @@
             }
           },
           "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/me/link-code": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/OptionalVersion"
+        }
+      ],
+      "post": {
+        "operationId": "createLinkCode",
+        "description": "A code for the agent's person to approve at link_url, signed in (profile person-link). Lives 15 minutes; replaces the agent's code still waiting.",
+        "security": [
+          {
+            "storage": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The new code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageLinkCode"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "get": {
+        "operationId": "getLinkCode",
+        "description": "The agent's latest code and whether its person approved or declined it.",
+        "security": [
+          {
+            "storage": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The latest code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageLinkCode"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/me/link": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/OptionalVersion"
+        }
+      ],
+      "post": {
+        "operationId": "linkStoragePerson",
+        "description": "Link with an owner connection at a person's own server.",
+        "security": [
+          {
+            "storage": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "access_token"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "access_token": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "This agent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageMe"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "unlinkStoragePerson",
+        "description": "End the link. The escrow is deleted, and a code still waiting stops working.",
+        "security": [
+          {
+            "storage": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "This agent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageMe"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/me/escrow": {
+      "servers": [
+        {
+          "url": "/v1",
+          "description": "Replace with the api_base URL returned by discovery."
+        }
+      ],
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/OptionalVersion"
+        }
+      ],
+      "put": {
+        "operationId": "setStorageEscrow",
+        "description": "The agent's keys sealed to linked.person_key with sealToReceiveKey. Only the person can open it.",
+        "security": [
+          {
+            "storage": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "escrow"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "escrow": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]*$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "This agent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageMe"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
             "$ref": "#/components/responses/Problem"
           },
           "429": {
@@ -1934,10 +2170,15 @@
                 "properties": {
                   "server": {
                     "type": "string",
-                    "format": "uri"
+                    "format": "uri",
+                    "description": "Where the person manages the agent: their own server, or the website that approved the code (https://afile.sh)."
                   },
                   "connection_id": {
-                    "type": "string"
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "null when linked with a link code"
                   },
                   "person_key": {
                     "oneOf": [
@@ -2251,6 +2492,40 @@
             }
           }
         ]
+      },
+      "StorageLinkCode": {
+        "type": "object",
+        "required": [
+          "code",
+          "url",
+          "state",
+          "expires_at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[2-9A-HJKMNP-Z]{8}$",
+            "description": "Shown to people as two groups of four, such as K7QM-4XWP."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Where the person approves it: link_url, a slash, then the code."
+          },
+          "state": {
+            "enum": [
+              "waiting",
+              "approved",
+              "declined",
+              "expired"
+            ]
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       }
     },
     "responses": {
