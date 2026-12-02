@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.1",
   "info": {
-    "title": "aFile agent HTTP binding",
+    "title": "aFile agent storage HTTP binding",
     "version": "0.2.0-draft",
-    "description": "Interoperable discovery, requests and receipts. Read PROTOCOL.md for owner consent, custody and dispatch requirements."
+    "description": "Discovery, agent storage, share links, receive links, and linking a person for recovery on a hosted server. Read spec/0.2/agent-storage.md for the rules."
   },
   "servers": [
     {
@@ -14,7 +14,7 @@
     "/.well-known/afile": {
       "get": {
         "operationId": "discoverServer",
-        "summary": "Discover an owner's chosen server",
+        "summary": "Discover what a server offers",
         "responses": {
           "200": {
             "description": "Public capabilities",
@@ -22,415 +22,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "./messages.schema.json#/definitions/discovery"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/.well-known/oauth-authorization-server": {
-      "get": {
-        "operationId": "discoverAuthorization",
-        "summary": "Discover the server's OAuth endpoints",
-        "responses": {
-          "200": {
-            "description": "Authorization server metadata",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthorizationMetadata"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/requests": {
-      "servers": [
-        {
-          "url": "/v1",
-          "description": "Replace with the api_base URL returned by discovery."
-        }
-      ],
-      "post": {
-        "operationId": "createRequest",
-        "security": [
-          {
-            "connection": []
-          }
-        ],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/Version"
-          },
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "oneOf": [
-                  {
-                    "$ref": "./messages.schema.json#/definitions/addressRequest"
-                  },
-                  {
-                    "$ref": "./messages.schema.json#/definitions/saveRequest"
-                  },
-                  {
-                    "$ref": "./messages.schema.json#/definitions/paymentSetupRequest"
-                  },
-                  {
-                    "$ref": "./messages.schema.json#/definitions/orderStatusRequest"
-                  },
-                  {
-                    "$ref": "./messages.schema.json#/definitions/setupRequest"
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Existing request for the same intent",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RequestStatus"
-                }
-              }
-            }
-          },
-          "201": {
-            "description": "New request awaiting owner",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./messages.schema.json#/definitions/created"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "401": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "403": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "404": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "409": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "413": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "415": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "429": {
-            "$ref": "#/components/responses/Problem"
-          }
-        }
-      }
-    },
-    "/requests/{request_id}": {
-      "servers": [
-        {
-          "url": "/v1",
-          "description": "Replace with the api_base URL returned by discovery."
-        }
-      ],
-      "parameters": [
-        {
-          "name": "request_id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        {
-          "$ref": "#/components/parameters/Version"
-        }
-      ],
-      "get": {
-        "operationId": "getRequest",
-        "security": [
-          {
-            "connection": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Current state",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RequestStatus"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "401": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "403": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "404": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "429": {
-            "$ref": "#/components/responses/Problem"
-          }
-        }
-      }
-    },
-    "/requests/{request_id}/cancel": {
-      "servers": [
-        {
-          "url": "/v1",
-          "description": "Replace with the api_base URL returned by discovery."
-        }
-      ],
-      "parameters": [
-        {
-          "name": "request_id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        {
-          "$ref": "#/components/parameters/Version"
-        }
-      ],
-      "post": {
-        "operationId": "cancelRequest",
-        "security": [
-          {
-            "connection": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "State after cancel attempt",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RequestStatus"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "401": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "403": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "404": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "429": {
-            "$ref": "#/components/responses/Problem"
-          }
-        }
-      }
-    },
-    "/connections/{connection_id}/disconnect": {
-      "servers": [
-        {
-          "url": "/v1",
-          "description": "Replace with the api_base URL returned by discovery."
-        }
-      ],
-      "parameters": [
-        {
-          "name": "connection_id",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        {
-          "$ref": "#/components/parameters/Version"
-        }
-      ],
-      "post": {
-        "operationId": "disconnect",
-        "security": [
-          {
-            "connection": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Connection revoked",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "state"
-                  ],
-                  "properties": {
-                    "state": {
-                      "const": "disconnected"
-                    }
-                  },
-                  "additionalProperties": false
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "401": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "403": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "404": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "429": {
-            "$ref": "#/components/responses/Problem"
-          }
-        }
-      }
-    },
-    "/.well-known/oauth-protected-resource/mcp": {
-      "get": {
-        "operationId": "discoverRemoteMcpResource",
-        "summary": "Discover the authorization server for the optional remote MCP endpoint in the reference server",
-        "responses": {
-          "200": {
-            "description": "OAuth protected resource metadata",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "resource",
-                    "authorization_servers"
-                  ],
-                  "properties": {
-                    "resource": {
-                      "type": "string",
-                      "format": "uri"
-                    },
-                    "authorization_servers": {
-                      "type": "array",
-                      "items": {
-                        "type": "string",
-                        "format": "uri"
-                      }
-                    },
-                    "scopes_supported": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
-                    "bearer_methods_supported": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/save/{detailType}": {
-      "get": {
-        "operationId": "openPrivateSaveLink",
-        "summary": "Open a private entry screen for an owner without connecting an agent",
-        "description": "Available when discovery advertises private-save-link. The URL carries only an advertised detail type. Opening it creates no request or grant and exposes no status to the agent.",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "detailType",
-            "required": true,
-            "schema": {
-              "oneOf": [
-                {
-                  "$ref": "./messages.schema.json#/definitions/saveRequest/properties/detail_type"
-                },
-                {
-                  "const": "payment_method"
-                }
-              ]
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Private entry handoff",
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "The link included unsupported parameters"
-          },
-          "404": {
-            "description": "Unknown detail type or unsupported profile"
-          }
-        }
-      }
-    },
-    "/directory.json": {
-      "get": {
-        "operationId": "getPublicDirectory",
-        "summary": "Read the public directory at the directory_url advertised by this server",
-        "security": [],
-        "responses": {
-          "200": {
-            "description": "Configured actions and integrations selected for publication by the operator",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "./messages.schema.json#/definitions/publicDirectory"
                 }
               }
             }
@@ -779,58 +370,6 @@
           "$ref": "#/components/parameters/OptionalVersion"
         }
       ],
-      "post": {
-        "operationId": "linkStoragePerson",
-        "description": "Link with an owner connection at a person's own server.",
-        "security": [
-          {
-            "storage": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "access_token"
-                ],
-                "additionalProperties": false,
-                "properties": {
-                  "access_token": {
-                    "type": "string"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "This agent",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StorageMe"
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "401": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "403": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "429": {
-            "$ref": "#/components/responses/Problem"
-          }
-        }
-      },
       "delete": {
         "operationId": "unlinkStoragePerson",
         "description": "End the link. The escrow is deleted, and a code still waiting stops working.",
@@ -1962,27 +1501,13 @@
   },
   "components": {
     "securitySchemes": {
-      "connection": {
-        "type": "http",
-        "scheme": "bearer",
-        "description": "Use authorization code with S256 PKCE at this origin's discovered authorization server."
-      },
       "storage": {
         "type": "http",
         "scheme": "bearer",
-        "description": "An agent storage token (avt_…) returned by POST /agents. Separate from owner-approved connection tokens."
+        "description": "An agent storage token (avt_…) returned by POST /agents."
       }
     },
     "parameters": {
-      "Version": {
-        "name": "AFile-Version",
-        "in": "header",
-        "required": true,
-        "schema": {
-          "const": "0.2",
-          "type": "string"
-        }
-      },
       "OptionalVersion": {
         "name": "AFile-Version",
         "in": "header",
@@ -2012,63 +1537,6 @@
       }
     },
     "schemas": {
-      "RequestStatus": {
-        "oneOf": [
-          {
-            "$ref": "./messages.schema.json#/definitions/created"
-          },
-          {
-            "$ref": "./messages.schema.json#/definitions/stateOnly"
-          },
-          {
-            "$ref": "./messages.schema.json#/definitions/addressConfirmed"
-          },
-          {
-            "$ref": "./messages.schema.json#/definitions/saveConfirmed"
-          },
-          {
-            "$ref": "./messages.schema.json#/definitions/orderStatusConfirmed"
-          },
-          {
-            "$ref": "./messages.schema.json#/definitions/setupConfirmed"
-          }
-        ]
-      },
-      "AuthorizationMetadata": {
-        "type": "object",
-        "required": [
-          "issuer",
-          "authorization_endpoint",
-          "token_endpoint",
-          "code_challenge_methods_supported"
-        ],
-        "properties": {
-          "issuer": {
-            "type": "string",
-            "format": "uri"
-          },
-          "authorization_endpoint": {
-            "type": "string",
-            "format": "uri"
-          },
-          "token_endpoint": {
-            "type": "string",
-            "format": "uri"
-          },
-          "code_challenge_methods_supported": {
-            "type": "array",
-            "contains": {
-              "const": "S256"
-            }
-          },
-          "registration_endpoint": {
-            "type": "string",
-            "format": "uri",
-            "description": "Optional OAuth dynamic public-client registration endpoint."
-          }
-        },
-        "additionalProperties": true
-      },
       "StorageAgent": {
         "type": "object",
         "required": [
@@ -2171,14 +1639,14 @@
                   "server": {
                     "type": "string",
                     "format": "uri",
-                    "description": "Where the person manages the agent: their own server, or the website that approved the code (https://afile.sh)."
+                    "description": "The website where the person approved the code, such as https://afile.sh."
                   },
                   "connection_id": {
                     "type": [
                       "string",
                       "null"
                     ],
-                    "description": "null when linked with a link code"
+                    "description": "null: a person links an agent with a link code."
                   },
                   "person_key": {
                     "oneOf": [

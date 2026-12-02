@@ -1,8 +1,8 @@
 {
   "name": "afile-protocol",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "The aFile protocol: private storage for AI agents, and owner-approved asks to a person's own aFile server.",
+  "description": "The aFile protocol: an agent's own encrypted storage for files and notes, with share and receive links.",
   "license": "MIT",
   "type": "module",
   "scripts": {

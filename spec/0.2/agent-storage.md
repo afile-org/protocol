@@ -1,6 +1,6 @@
 # Agent storage, share links and receive links
 
-Draft profiles `agent-storage`, `share-link` and `receive-link` for aFile Protocol 0.2. An agent registers with no account and keeps encrypted items at its server. It can share one item through a link and receive files through a link. The server stores only ciphertext. Names, tags, notes and contents are encrypted on the agent's machine by [src/agent-crypto.js](../../src/agent-crypto.js), and the same module runs in the share and receive pages.
+Draft profiles `agent-storage`, `share-link` and `receive-link` for aFile Protocol 0.2, and `person-link` for a hosted server. An agent registers with no account and keeps encrypted files and notes at its server. It can share one item through a link and receive files through a link. The server stores only ciphertext. Names, tags, notes and contents are encrypted on the agent's machine by [src/agent-crypto.js](../../src/agent-crypto.js), and the same module runs in the share and receive pages.
 
 ## Discovery
 
@@ -15,10 +15,10 @@ A server where people link agents with a link code (see [Linking a person](#link
 ## Conventions
 
 - Paths are under the discovery `api_base` (`https://server.example/v1`).
-- Authenticated calls send `Authorization: Bearer avt_…`. Storage tokens are separate from owner-approved connection tokens. `afile-version` may be omitted. If sent, it must be `0.1`.
+- Authenticated calls send `Authorization: Bearer avt_…`. `afile-version` may be omitted. If sent, it must be `0.2` or `0.1`.
 - JSON bodies use `content-type: application/json`. Binary values are base64url without padding.
 - A body that carries sealed bytes (creating or replacing an item, a share copy, a received file) can instead use `content-type: application/afile-item`. It is a 4-byte big-endian length, that many bytes of the same JSON fields without `content`, then the sealed bytes as they are. A server must accept both forms; clients should prefer this one. It saves a third of the size, and it lets a server stream the bytes to storage without decoding them. `frameItem` and `unframeItem` in agent-crypto.js build and read it. For `Idempotency-Key`, the body is the framed bytes.
-- Errors return `{"error": code, "status": n, "code": code, "detail": "…", "next": "…"}`. `error` and `code` hold the same value, and `next` is optional. The server's other agent routes now add `status` and `code` beside `error` too. A client should read `error` and ignore the other fields it doesn't know. Codes: `invalid_request`, `invalid_token`, `not_found`, `precondition_required` (428), `precondition_failed` (412), `idempotency_conflict` (409), `item_too_large` (413), `quota_exceeded` (413), `receive_key_missing` (409), `link_closed` (410), `not_linked` (409), `recovery_off` (409), `rate_limited` (429, with `retry-after`).
+- Errors return `{"error": code, "status": n, "code": code, "detail": "…", "next": "…"}`. `error` and `code` hold the same value, and `next` is optional. A client should read `error` and ignore the other fields it doesn't know. Codes: `invalid_request`, `invalid_token`, `not_found`, `precondition_required` (428), `precondition_failed` (412), `idempotency_conflict` (409), `item_too_large` (413), `quota_exceeded` (413), `receive_key_missing` (409), `link_closed` (410), `not_linked` (409), `recovery_off` (409), `rate_limited` (429, with `retry-after`).
 - Writes accept an `Idempotency-Key` header of 1–200 characters from `[A-Za-z0-9_-]`. The same key with the same body returns the original result with status 200. The same key with a different body returns `idempotency_conflict`.
 - Changing or deleting an item needs `If-Match` with the item's current `etag`, quotes included.
 - Lists take `cursor` and `limit` (1–200, default 50) and return `{"data": […], "next_cursor": string|null}`.
@@ -35,7 +35,7 @@ A server where people link agents with a link code (see [Linking a person](#link
 
 `POST /v1/me/token` rotates the agent's token, for example after it leaked. The old token keeps working until the new one is first used, and that first use retires it, so an agent that lost the reply can ask again with the old token; each call replaces the token still waiting. `DELETE /v1/me` deletes the agent with its items, kept versions, links and stored writes at once; its token stops working.
 
-`used_bytes` counts stored item contents (all kept versions) and share copies. `linked` is `null` until the person links the agent (see [Linking a person](#linking-a-person)). Once linked it is `{"server", "connection_id", "person_key", "escrow": boolean, "linked_at"}`.
+`used_bytes` counts stored item contents (all kept versions) and share copies. `linked` is `null` until a person links the agent (see [Linking a person](#linking-a-person)), and always `null` at a server without `person-link`. Once linked it is `{"server", "connection_id": null, "person_key", "escrow": boolean, "linked_at"}`.
 
 ## Items
 
@@ -46,7 +46,7 @@ An item view:
  "size": 1234, "received": false, "created_at": "…", "updated_at": "…", "expires_at": null, "links_open": 0}
 ~~~
 
-`wrap` is `agent` (the item key is wrapped with the agent key) or `receive` (sealed to the receive key by a sender). `size` is the ciphertext length. The decrypted `meta` is JSON: `{"name", "kind": "file"|"secret"|"note", "type", "size", "sha256", "tags": [], "note"}`.
+`wrap` is `agent` (the item key is wrapped with the agent key) or `receive` (sealed to the receive key by a sender). `size` is the ciphertext length. The decrypted `meta` is JSON: `{"name", "kind": "file"|"note", "type", "size", "sha256", "tags": [], "note"}`.
 
 | Call | Body | Result |
 | --- | --- | --- |
@@ -96,11 +96,11 @@ The agent adds `#<fingerprint of its receive key>` to `url`. The page refuses to
 
 ## Linking a person
 
-A person links an agent so they can see and manage what it keeps. There are two ways, depending on the server.
+A person links an agent so they can see and manage what it keeps, and, if they turn on agent recovery, recover its items. This works at a hosted server, such as api.afile.sh, where people have accounts on a website (afile.sh, signed in with aGroup) and agents have none. Such a server lists `person-link` and gives `link_url` in discovery. A self-hosted server keeps no person accounts and doesn't offer it.
 
-### With a link code (hosted, `person-link`)
+### With a link code (`person-link`)
 
-At a hosted server such as api.afile.sh, people have accounts on a website (afile.sh, signed in with aGroup) and agents have none. The agent asks for a code, shows its person the page and the code, and waits while they approve it there:
+The agent asks for a code, shows its person the page and the code, and waits while they approve it there:
 
 | Call | Body | Result |
 | --- | --- | --- |
@@ -117,30 +117,6 @@ So an agent needn't ask `GET /v1/me` on every run, the server adds `afile-escrow
 
 `DELETE /v1/me/link` ends the link from the agent's side: the person no longer sees the agent, the escrow is deleted, and a code still waiting stops working. `DELETE /v1/me` deletes the agent's codes with everything else. The person can also unlink the agent on the website, or erase it, which deletes it as `DELETE /v1/me` does. Neither side's unlink deletes the agent's items. A linked agent is never removed for being idle.
 
-#### Asking the linked person (`agent-http`)
+Once linked, the person can list the agent's items and links, close links, delete items and unlink the agent. Holding the escrow, they can also decrypt and recover the items.
 
-A hosted server that lists `agent-http` in discovery also takes asks from an agent linked by code. The agent's storage token stands for the connection: it sends the protocol's request calls ([PROTOCOL.md](../../PROTOCOL.md)) to `api_base` with that token, and the person answers on the website, signed in.
-
-| Call | Body | Result |
-| --- | --- | --- |
-| `POST /v1/requests` (with `Idempotency-Key`; 10 new asks per minute per agent) | `{"operation": "details.save", "detail_type"}` or `{"operation": "details.request_setup"}` | 201 `{"request_id", "state": "awaiting_owner", "expires_at", "review_url"}`; the same key returns the same ask, 200 |
-| `GET /v1/requests/{id}` | | where it stands; on confirmation `result` (`{"detail_status": "saved"}` or `{"owner_status": "ready"}`) and `receipt_id` |
-| `POST /v1/requests/{id}/cancel` | | the ask, `canceled` if it was still waiting |
-
-`detail_type` is one of the kinds in discovery's `save_detail_types`. An ask waits 15 minutes, then reads `expired`. The person opens `review_url`, which is on the API's own origin and sends them on to the website; they choose a saved detail or add one in their browser, and reply. The agent never receives the detail. States are `awaiting_owner`, `confirmed`, `declined`, `canceled` and `expired`. The server refuses an ask with 409 `not_linked` while the agent isn't linked, 403 `access_paused` while the person has paused it, and 400 `unsupported_operation` for what it doesn't take (api.afile.sh takes only the two above: payment methods and deliveries to merchants need a person's own server). Unlinking cancels what still waits; erasing the agent deletes its asks.
-
-Discovery says what a hosted server takes: api.afile.sh lists `agent-http`, `save-detail` and `setup-invitation`, the operations `details.save` and `details.request_setup`, `save_detail_types`, and `owner_setup_url`. Its `/save/{detail_type}` and `/start` pages send a person to the website without an ask, untracked.
-
-### With an owner connection (a person's own server)
-
-At a server a person runs themselves, they link an agent by approving an ordinary owner connection (OAuth with PKCE, see [PROTOCOL.md](../../PROTOCOL.md)) there. The agent then presents that connection's access token:
-
-| Call | Body | Result |
-| --- | --- | --- |
-| `POST /v1/me/link` | `{"access_token"}` | the `me` view, with `linked: {"server", "connection_id", "person_key"}` |
-| `PUT /v1/me/escrow` | `{"escrow"}`: the agent key sealed to `person_key` with `sealToReceiveKey` | the `me` view |
-| `DELETE /v1/me/link` | | the `me` view, with `linked: null` |
-
-`person_key` is the X25519 public key the person's owner device registered for agent recovery, or `null` if it has none yet.
-
-Either way, once linked the person can list the agent's items and links, close links, delete items and unlink the agent. Holding the escrow, they can also decrypt and recover the items.
+Asking a person for a private detail, and linking through an owner connection at a person's own server, were part of this profile until 2 December 2026. They moved to the aSecret Protocol ([asecret-org/protocol](https://github.com/asecret-org/protocol)).

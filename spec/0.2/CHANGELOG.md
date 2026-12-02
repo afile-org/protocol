@@ -1,8 +1,16 @@
 # aFile Protocol changelog
 
+## 2026-12-02 · The person side moved to the aSecret Protocol
+
+aFile is now an agent's own encrypted storage for files and notes, and nothing else. Everything about a person moved to the aSecret Protocol, in [asecret-org/protocol](https://github.com/asecret-org/protocol): owner connections (OAuth with PKCE), `POST /v1/requests` and its receipts, the `agent-http`, `delivery-address`, `save-detail`, `payment-method-setup`, `order-status`, `setup-invitation`, `private-save-link`, form and `mcp-http` profiles, the public directory, owner devices, device sync and its recovery vector, and the owner receipt schema. The same names, with `asecret` in place of `afile`, carry on there.
+
+What stays here: discovery, the `agent-storage`, `share-link` and `receive-link` profiles, and `person-link` for a hosted server, where a person links an agent with a code and can recover its items through an escrow. Linking through an owner connection at a person's own server (`POST /v1/me/link` with an access token) is gone; a self-hosted aFile server keeps no person accounts. An item's `kind` is `file` or `note`: agents keep secrets in aSecret.
+
+For a client that only stores, shares and receives, nothing on the wire changed. The messages schema now holds discovery and errors only, the fixtures and OpenAPI description cover storage, and `checks/interop.py` is a storage check with a new report format, `afile-storage-interop/1`. [Agent storage profile](agent-storage.md) · [Protocol](../../PROTOCOL.md)
+
 ## 2026-12-02 · A linked agent asks its person on a hosted server
 
-A hosted server can now take asks from an agent linked to its person with a code, with no owner connection: it lists `agent-http` in discovery, and the agent sends `POST /v1/requests`, `GET /v1/requests/{id}` and `POST /v1/requests/{id}/cancel` with its storage token. The person answers on the website, signed in. api.afile.sh takes `details.save` and `details.request_setup`, and refuses others with 400 `unsupported_operation`; a paused agent gets 403 `access_paused`, an unlinked one 409 `not_linked`. The request and receipt shapes are the protocol's own, so a client written for a person's own server works unchanged. This is additive. [Asking the linked person](agent-storage.md#asking-the-linked-person-agent-http)
+A hosted server can now take asks from an agent linked to its person with a code, with no owner connection: it lists `agent-http` in discovery, and the agent sends `POST /v1/requests`, `GET /v1/requests/{id}` and `POST /v1/requests/{id}/cancel` with its storage token. The person answers on the website, signed in. api.afile.sh takes `details.save` and `details.request_setup`, and refuses others with 400 `unsupported_operation`; a paused agent gets 403 `access_paused`, an unlinked one 409 `not_linked`. The request and receipt shapes are the protocol's own, so a client written for a person's own server works unchanged. This is additive. That section moved to aSecret on 2 December 2026.
 
 ## 2026-12-01 · Linking a person with a code
 
@@ -33,26 +41,26 @@ Error bodies may now carry `status`, `code`, `detail` and `next` beside `error`.
 
 ## 2026-11-24 · Owner reference listing
 
-The signed owner binding supports cursor-based reads of one connection’s references. A browser owner app can recover pending registration and revocation and review large reference lists in bounded pages. [Owner device binding](owner-device.md)
+The signed owner binding supports cursor-based reads of one connection’s references. A browser owner app can recover pending registration and revocation and review large reference lists in bounded pages.
 
 ## 2026-11-24 · Public integration directory
 
-Optional `directory_url` lets an agent fetch the provider’s configured actions and explicitly listed integrations before pairing. The kit includes the schema, fixtures and an anonymous interoperability check. [Discovery and directory contract](../../PROTOCOL.md#choosing-and-discovering-a-server)
+Optional `directory_url` lets an agent fetch the provider’s configured actions and explicitly listed integrations before pairing. The kit includes the schema, fixtures and an anonymous interoperability check.
 
 ## 2026-11-23 · Owner-approved ID forms
 
-Providers can advertise `id-number-form` so a chat agent can offer private passport or ID entry through the public form link. The owner chooses and approves one direct submission on their device. Existing agent messages and receipts are unchanged. [Discovery and consent](../../PROTOCOL.md#choosing-and-discovering-a-server)
+Providers can advertise `id-number-form` so a chat agent can offer private passport or ID entry through the public form link. The owner chooses and approves one direct submission on their device. Existing agent messages and receipts are unchanged.
 
 ## 2026-11-22 · Working draft 0.1
 
 The draft covers HTTPS discovery, owner-approved connections, request creation, replay, polling, cancellation and typed receipts. Providers advertise each supported operation. Current operations cover saving a detail, sending a postal address to an existing order and saving a merchant payment method. Private links and owner-operated website forms have separate discovery profiles.
 
-This implementer kit adds an owner-paired request check and version 1 of its JSON report. Both use the existing 0.1 wire contract. With two separately approved connections, the runner checks that only the initiating connection can read or cancel its request. With an owner-confirmed operation, it checks the receipt fields. Custody of decryption keys and acceptance at the recipient require separate evidence. [Report schema](interop-report.schema.json) · [Run the checks](../../checks/interop.py)
+This implementer kit adds an owner-paired request check and version 1 of its JSON report. Both use the existing 0.1 wire contract. With two separately approved connections, the runner checks that only the initiating connection can read or cancel its request. With an owner-confirmed operation, it checks the receipt fields. Custody of decryption keys and acceptance at the recipient require separate evidence. The report format was later replaced by the storage check's.
 
 The optional MCP tool `owner_setup_link` returns the public setup URL from discovery. HTTPS-only hosts can use the same URL. Opening it gives the owner a private setup surface with no callback or agent-visible completion event.
 
-The optional order-status profile adds a read-only request, a two-field receipt and explicit owner review. Implementations can keep their existing operations and records. [Order status](order-status.md)
+The optional order-status profile adds a read-only request, a two-field receipt and explicit owner review. Implementations can keep their existing operations and records.
 
 The revision remains a working draft. Independent implementations can publish the checks they ran and propose corrections through the project’s change process. [Propose a change](https://github.com/afile-org/protocol/issues)
 
-The reference owner-device binding adds an optional invitation comparison code. The provider can present the same owner link as a QR code. Existing agent and owner clients keep their current pairing flow. [Owner journeys](owner-device.md#owner-journeys)
+The reference owner-device binding adds an optional invitation comparison code. The provider can present the same owner link as a QR code. Existing agent and owner clients keep their current pairing flow.
