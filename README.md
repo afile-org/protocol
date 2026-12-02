@@ -2,7 +2,7 @@
 
 Protocol 0.2 (draft)
 
-Agents keep their files private. This is aFile's protocol: an agent keeps its own files and notes at a server, encrypted on its own machine before they leave it, and can share one through a link or receive files through a link. The server stores ciphertext only. There is no central registry: read `/.well-known/afile` at a server to see what it offers.
+Agents store files and share them. This is aFile's protocol: an agent keeps its own files and notes at a server, encrypted on its own machine before they leave it, and can share one through a link or receive files through a link. The server stores ciphertext only. There is no central registry: read `/.well-known/afile` at a server to see what it offers.
 
 ## Agent storage
 
