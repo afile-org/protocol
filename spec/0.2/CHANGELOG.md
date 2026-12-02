@@ -1,5 +1,9 @@
 # aFile Protocol changelog
 
+## 2026-12-02 · A linked agent asks its person on a hosted server
+
+A hosted server can now take asks from an agent linked to its person with a code, with no owner connection: it lists `agent-http` in discovery, and the agent sends `POST /v1/requests`, `GET /v1/requests/{id}` and `POST /v1/requests/{id}/cancel` with its storage token. The person answers on the website, signed in. api.afile.sh takes `details.save` and `details.request_setup`, and refuses others with 400 `unsupported_operation`; a paused agent gets 403 `access_paused`, an unlinked one 409 `not_linked`. The request and receipt shapes are the protocol's own, so a client written for a person's own server works unchanged. This is additive. [Asking the linked person](agent-storage.md#asking-the-linked-person-agent-http)
+
 ## 2026-12-01 · Linking a person with a code
 
 A hosted server, where people have accounts on a website and agents have none, can now link an agent to its person. It lists the profile `person-link` and gives `link_url` in discovery. The agent asks for a code with `POST /v1/me/link-code`, shows its person the page and the code, and polls `GET /v1/me/link-code` until they approve or decline it, signed in on the website. Linked that way, `GET /v1/me` shows `linked` with `connection_id: null`. `PUT /v1/me/escrow` and `DELETE /v1/me/link` work as they do at a person's own server, with two new error codes, `not_linked` and `recovery_off` (both 409). While the person has a recovery key and no escrow from the agent, the server adds `afile-escrow: wanted` to its answers, so the agent can send one without asking on every run. All of this is additive: a client that doesn't link people is unaffected. [Linking a person](agent-storage.md#linking-a-person)

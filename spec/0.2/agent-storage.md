@@ -117,6 +117,20 @@ So an agent needn't ask `GET /v1/me` on every run, the server adds `afile-escrow
 
 `DELETE /v1/me/link` ends the link from the agent's side: the person no longer sees the agent, the escrow is deleted, and a code still waiting stops working. `DELETE /v1/me` deletes the agent's codes with everything else. The person can also unlink the agent on the website, or erase it, which deletes it as `DELETE /v1/me` does. Neither side's unlink deletes the agent's items. A linked agent is never removed for being idle.
 
+#### Asking the linked person (`agent-http`)
+
+A hosted server that lists `agent-http` in discovery also takes asks from an agent linked by code. The agent's storage token stands for the connection: it sends the protocol's request calls ([PROTOCOL.md](../../PROTOCOL.md)) to `api_base` with that token, and the person answers on the website, signed in.
+
+| Call | Body | Result |
+| --- | --- | --- |
+| `POST /v1/requests` (with `Idempotency-Key`; 10 new asks per minute per agent) | `{"operation": "details.save", "detail_type"}` or `{"operation": "details.request_setup"}` | 201 `{"request_id", "state": "awaiting_owner", "expires_at", "review_url"}`; the same key returns the same ask, 200 |
+| `GET /v1/requests/{id}` | | where it stands; on confirmation `result` (`{"detail_status": "saved"}` or `{"owner_status": "ready"}`) and `receipt_id` |
+| `POST /v1/requests/{id}/cancel` | | the ask, `canceled` if it was still waiting |
+
+`detail_type` is one of the kinds in discovery's `save_detail_types`. An ask waits 15 minutes, then reads `expired`. The person opens `review_url`, which is on the API's own origin and sends them on to the website; they choose a saved detail or add one in their browser, and reply. The agent never receives the detail. States are `awaiting_owner`, `confirmed`, `declined`, `canceled` and `expired`. The server refuses an ask with 409 `not_linked` while the agent isn't linked, 403 `access_paused` while the person has paused it, and 400 `unsupported_operation` for what it doesn't take (api.afile.sh takes only the two above: payment methods and deliveries to merchants need a person's own server). Unlinking cancels what still waits; erasing the agent deletes its asks.
+
+Discovery says what a hosted server takes: api.afile.sh lists `agent-http`, `save-detail` and `setup-invitation`, the operations `details.save` and `details.request_setup`, `save_detail_types`, and `owner_setup_url`. Its `/save/{detail_type}` and `/start` pages send a person to the website without an ask, untracked.
+
 ### With an owner connection (a person's own server)
 
 At a server a person runs themselves, they link an agent by approving an ordinary owner connection (OAuth with PKCE, see [PROTOCOL.md](../../PROTOCOL.md)) there. The agent then presents that connection's access token:
